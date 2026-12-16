@@ -252,13 +252,15 @@ void main() async {
             ),
           );
 
+          // assert on the status only: the problem report code differs between
+          // mediator versions (e.g. acl.not_self_manageable vs selfChangeDenied)
           await expectLater(
             aliceMediatorClient.sendTrustTask(task),
             throwsA(
               isA<MediatorClientException>().having(
-                (e) => e.innerMessage,
-                'innerMessage',
-                contains('e.p.authorization.acl.not_self_manageable'),
+                (e) => e.response?.statusCode,
+                'statusCode',
+                403,
               ),
             ),
           );
