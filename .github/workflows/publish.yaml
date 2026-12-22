@@ -13,4 +13,4 @@ jobs:
       flutter-version: '3.41.2'
       publish: true
       # Keep in sync with the melos dev_dependency (see release.yaml).
-      melos-version: '6.3.3'
+      melos-version: '8.7.0'

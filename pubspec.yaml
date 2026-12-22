@@ -36,8 +36,23 @@ dev_dependencies:
   dart_flutter_team_lints: ^3.2.1
   json_serializable: ^6.9.5
   lints: ^5.0.0
-  melos: ^6.3.2
+  melos: ^8.7.0
   parameterized_test: ^2.0.1
   path: ^1.9.1
   source_gen: ^2.0.0
   test: ^1.24.0
+
+melos:
+  name: didcomm
+  useRootAsPackage: true
+  scripts:
+    test:
+      name: test
+      description: "test with coverage"
+      run: dart run coverage:test_with_coverage -- --concurrency=1
+  command:
+    version:
+      changelogCommitBodies:
+        include: true
+        onlyBreaking: false
+      workspaceChangelog: false
