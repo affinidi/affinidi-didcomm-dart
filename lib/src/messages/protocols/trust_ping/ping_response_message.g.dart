@@ -9,7 +9,7 @@ part of 'ping_response_message.dart';
 PingResponseMessage _$PingResponseMessageFromJson(Map<String, dynamic> json) =>
     PingResponseMessage(
       id: json['id'] as String,
-      threadId: json['thid'],
+      threadId: json['thid'] as String?,
       to: (json['to'] as List<dynamic>?)?.map((e) => e as String).toList(),
       from: json['from'] as String?,
       createdTime: _$JsonConverterFromJson<int, DateTime>(

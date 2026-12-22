@@ -25,7 +25,7 @@ class PingResponseMessage extends PlainTextMessage {
   /// [from]: Sender's DID (optional).
   PingResponseMessage({
     required super.id,
-    required threadId,
+    required super.threadId,
     super.to,
     super.from,
     super.createdTime,
