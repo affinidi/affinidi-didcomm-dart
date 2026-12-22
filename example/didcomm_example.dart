@@ -27,7 +27,7 @@ void main() async {
   final aliceDidDocument = await aliceDidManager.getDidDocument();
 
   final aliceSigner = await aliceDidManager.getSigner(
-    aliceDidDocument.assertionMethod.first.id,
+    aliceDidDocument.authentication.first.id,
   );
 
   final bobKeyId = 'bob-key-1';
@@ -77,7 +77,7 @@ void main() async {
     message: jsonDecode(sentMessageByAlice) as Map<String, dynamic>,
     recipientDidManager: bobDidManager,
     expectedMessageWrappingTypes: [MessageWrappingType.authcryptSignPlaintext],
-    expectedSigners: [aliceDidDocument.assertionMethod.first.didKeyId],
+    expectedSigners: [aliceDidDocument.authentication.first.didKeyId],
   );
 
   prettyPrint(

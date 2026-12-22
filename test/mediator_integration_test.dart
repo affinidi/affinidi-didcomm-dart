@@ -287,7 +287,7 @@ void main() async {
                   keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
                   encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
                   signer: await aliceDidManager.getSigner(
-                    aliceDidDocument.assertionMethod.first.id,
+                    aliceDidDocument.authentication.first.id,
                   ),
                 );
 
@@ -519,7 +519,7 @@ void main() async {
                 keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
                 encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
                 signer: await aliceDidManager.getSigner(
-                  aliceDidDocument.assertionMethod.first.id,
+                  aliceDidDocument.authentication.first.id,
                 ),
               );
 
@@ -579,7 +579,7 @@ void main() async {
                     : [MessageWrappingType.anoncryptSignPlaintext],
                 expectedSigners: isMediatorTelemetryMessage
                     ? null
-                    : [aliceDidDocument.assertionMethod.first.didKeyId],
+                    : [aliceDidDocument.authentication.first.didKeyId],
               );
 
               // track received message ids to detect duplicated messages
@@ -718,7 +718,7 @@ void main() async {
                         MessageWrappingType.anoncryptSignPlaintext,
                       ],
                       expectedSigners: [
-                        aliceDidDocument.assertionMethod.first.didKeyId,
+                        aliceDidDocument.authentication.first.didKeyId,
                       ],
                     );
 
@@ -854,7 +854,7 @@ void main() async {
                 keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
                 encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
                 signer: await aliceDidManager.getSigner(
-                  aliceDidDocument.assertionMethod.first.id,
+                  aliceDidDocument.authentication.first.id,
                 ),
               );
 
@@ -868,7 +868,7 @@ void main() async {
                 keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
                 encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
                 signer: await bobDidManager.getSigner(
-                  bobDidDocument.assertionMethod.first.id,
+                  bobDidDocument.authentication.first.id,
                 ),
               );
 
@@ -1144,7 +1144,7 @@ buildForwardMessage({
         keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
         encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
         signer: await senderDidManager.getSigner(
-          senderDidDocument.assertionMethod.first.id,
+          senderDidDocument.authentication.first.id,
         ),
       );
 

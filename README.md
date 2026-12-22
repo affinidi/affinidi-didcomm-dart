@@ -266,7 +266,7 @@ Signing a message is optional in DIDComm. It is required when you need to provid
 
 ```dart
 final aliceSigner = await aliceDidManager.getSigner(
-  aliceDidDocument.assertionMethod.first.id,
+  aliceDidDocument.authentication.first.id,
 );
 
 final signedMessage = await SignedMessage.pack(

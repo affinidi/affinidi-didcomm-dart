@@ -45,7 +45,7 @@ void main() async {
   prettyPrint('Sender DID', object: senderDidDocument.id);
 
   final senderSigner = await senderDidManager.getSigner(
-    senderDidDocument.assertionMethod.first.id,
+    senderDidDocument.authentication.first.id,
   );
 
   final receiverMediatorDidDocument = await UniversalDIDResolver.defaultResolver

@@ -48,7 +48,7 @@ void main() {
         aliceDidDocument = await aliceDidManager.getDidDocument();
 
         aliceSigner = await aliceDidManager.getSigner(
-          aliceDidDocument.assertionMethod.first.id,
+          aliceDidDocument.authentication.first.id,
         );
 
         await bobWallet.generateKey(
@@ -98,7 +98,7 @@ void main() {
           expectedMessageWrappingTypes: [
             MessageWrappingType.authcryptSignPlaintext,
           ],
-          expectedSigners: [aliceDidDocument.assertionMethod.first.didKeyId],
+          expectedSigners: [aliceDidDocument.authentication.first.didKeyId],
         );
 
         expect(actual, isNotNull);

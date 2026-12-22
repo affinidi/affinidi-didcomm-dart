@@ -87,7 +87,7 @@ void main() async {
                 aliceDidDocument = await aliceDidManager.getDidDocument();
 
                 aliceSigner = await aliceDidManager.getSigner(
-                  aliceDidDocument.assertionMethod.first.id,
+                  aliceDidDocument.authentication.first.id,
                 );
 
                 await bobWallet.generateKey(keyId: bobKeyId, keyType: keyType);
@@ -187,7 +187,7 @@ void main() async {
                                 ],
                                 expectedSigners: [
                                   aliceDidDocument
-                                      .assertionMethod
+                                      .authentication
                                       .first
                                       .didKeyId,
                                 ],

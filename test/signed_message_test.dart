@@ -39,7 +39,7 @@ void main() async {
               didDocument = await didManager.getDidDocument();
 
               signer = await didManager.getSigner(
-                didDocument.assertionMethod.first.id,
+                didDocument.authentication.first.id,
               );
             });
 
@@ -60,7 +60,7 @@ void main() async {
               expect(signedMessage.signatures, isNotNull);
               expect(
                 signedMessage.signatures.first.header.keyId,
-                didDocument.assertionMethod.first.didKeyId,
+                didDocument.authentication.first.didKeyId,
               );
 
               final unpackedPlainTextMessage =
@@ -72,7 +72,7 @@ void main() async {
                       MessageWrappingType.signedPlaintext,
                     ],
                     expectedSigners: [
-                      didDocument.assertionMethod.first.didKeyId,
+                      didDocument.authentication.first.didKeyId,
                     ],
                   );
 
@@ -113,7 +113,7 @@ void main() async {
                   expectedMessageWrappingTypes: [
                     MessageWrappingType.signedPlaintext,
                   ],
-                  expectedSigners: [didDocument.assertionMethod.first.didKeyId],
+                  expectedSigners: [didDocument.authentication.first.didKeyId],
                 );
 
                 await expectLater(actualFuture, throwsA(isA<Exception>()));
@@ -137,7 +137,7 @@ void main() async {
 
                 final extraSigner = await extraDidManager.getSigner(
                   (await extraDidManager.getDidDocument())
-                      .assertionMethod
+                      .authentication
                       .first
                       .id,
                 );
@@ -169,7 +169,7 @@ void main() async {
                 expect(signedMessage.signatures, isNotNull);
                 expect(
                   signedMessage.signatures.first.header.keyId,
-                  didDocument.assertionMethod.first.didKeyId,
+                  didDocument.authentication.first.didKeyId,
                 );
 
                 final unpackedPlainTextMessage =
@@ -226,7 +226,7 @@ void main() async {
                   expectedMessageWrappingTypes: [
                     MessageWrappingType.signedPlaintext,
                   ],
-                  expectedSigners: [didDocument.assertionMethod.first.didKeyId],
+                  expectedSigners: [didDocument.authentication.first.didKeyId],
                 );
 
                 await expectLater(actualFuture, throwsA(isA<Exception>()));

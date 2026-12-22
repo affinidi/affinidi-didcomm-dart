@@ -49,7 +49,7 @@ void main() async {
         aliceDidDocument = await aliceDidManager.getDidDocument();
 
         aliceSigner = await aliceDidManager.getSigner(
-          aliceDidDocument.assertionMethod.first.id,
+          aliceDidDocument.authentication.first.id,
         );
 
         await bobWallet.generateKey(keyId: bobKeyId, keyType: keyType);
@@ -231,8 +231,7 @@ void main() async {
           final sharedMessageToBobInJson = jsonEncode(sut);
 
           final expectedBodyContent = 'Hello, Bob!';
-          final expectedSigner =
-              aliceDidDocument.assertionMethod.first.didKeyId;
+          final expectedSigner = aliceDidDocument.authentication.first.didKeyId;
 
           final expectedMessageWrappingType =
               MessageWrappingType.anoncryptSignPlaintext;
@@ -281,8 +280,7 @@ void main() async {
           final sharedMessageToBobInJson = jsonEncode(sut);
 
           final expectedBodyContent = 'Hello, Bob!';
-          final expectedSigner =
-              aliceDidDocument.assertionMethod.first.didKeyId;
+          final expectedSigner = aliceDidDocument.authentication.first.didKeyId;
 
           final expectedMessageWrappingType =
               MessageWrappingType.authcryptSignPlaintext;

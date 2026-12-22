@@ -44,7 +44,7 @@ void main() async {
   prettyPrint('Alice DID', object: aliceDidDocument.id);
 
   final aliceSigner = await aliceDidManager.getSigner(
-    aliceDidDocument.assertionMethod.first.id,
+    aliceDidDocument.authentication.first.id,
   );
 
   final bobKeyId = 'bob-key-1';
