@@ -9,6 +9,8 @@ jobs:
     uses: affinidi/pipeline-dart/.github/workflows/publish.yaml@main
     secrets: inherit
     with:
+      # ssi 4.x needs Dart >= 3.10; the pipeline's default Flutter 3.32.4 ships Dart 3.8.
+      flutter-version: '3.41.2'
       publish: true
       # Keep in sync with the melos dev_dependency (see release.yaml).
       melos-version: '6.3.3'
