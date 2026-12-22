@@ -1,6 +1,9 @@
 name: check
 on:
   pull_request:
+# The check only reads the code; don't depend on the repo's default token scope.
+permissions:
+  contents: read
 env:
   TEST_TRUST_TASK_MEDIATOR_DID: ${{ vars.TEST_TRUST_TASK_MEDIATOR_DID }}
   TEST_ALICE_PRIVATE_KEY_PEM: ${{ vars.TEST_ALICE_PRIVATE_KEY_PEM }}
