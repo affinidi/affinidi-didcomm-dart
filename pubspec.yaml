@@ -4,7 +4,7 @@ version: 2.4.0
 repository: https://github.com/affinidi/affinidi-didcomm-dart
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.10.0
 
 platforms:
   web:
