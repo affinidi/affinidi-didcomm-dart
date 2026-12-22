@@ -86,7 +86,14 @@ class SignedMessage extends DidcommMessage {
 
   /// Verifies all signatures in the message.
   ///
+  /// DIDComm v2 requires every signing key to be an authentication key of
+  /// the signer's DID, so a key the signer's DID document lists only for
+  /// another purpose (such as assertionMethod or keyAgreement) is refused.
+  ///
   /// Returns true if all signatures are valid, false otherwise.
+  ///
+  /// Throws an [SsiException] if a signer's DID cannot be resolved or a
+  /// signing key is not an authentication key of the signer's DID.
   Future<bool> areSignaturesValid() async {
     for (final signature in signatures) {
       final jwsHeader = _jwsHeaderConverter.fromJson(signature.protected);
@@ -96,6 +103,7 @@ class SignedMessage extends DidcommMessage {
         algorithm: signatureScheme,
         issuerDid: getDidFromId(signature.header.keyId),
         kid: signature.header.keyId,
+        relationship: VerificationRelationship.authentication,
       );
 
       final isValid = verifier.verify(

@@ -236,5 +236,88 @@ void main() async {
         }
       });
     }
+
+    group('Signing key relationship', () {
+      const authenticationKeyId = 'authentication-key';
+      const otherKeyId = 'other-key';
+
+      late DidManager didManager;
+
+      setUp(() async {
+        final wallet = PersistentWallet(InMemoryKeyStore());
+        didManager = DidPeerManager(wallet: wallet, store: InMemoryDidStore());
+
+        await wallet.generateKey(
+          keyId: authenticationKeyId,
+          keyType: KeyType.p256,
+        );
+        await wallet.generateKey(keyId: otherKeyId, keyType: KeyType.p256);
+
+        await didManager.addVerificationMethod(
+          authenticationKeyId,
+          relationships: {VerificationRelationship.authentication},
+        );
+      });
+
+      Future<PlainTextMessage> unpackSignedBy(
+        String verificationMethodId,
+      ) async {
+        final didDocument = await didManager.getDidDocument();
+        final plainTextMessage =
+            MessageAssertionService.createPlainTextMessageAssertion(
+              'Hello, Bob!',
+              from: didDocument.id,
+              to: ['did:rand:0x1234567890abcdef1234567890abcdef12345678'],
+            );
+
+        final signedMessage = await SignedMessage.pack(
+          plainTextMessage,
+          signer: await didManager.getSigner(verificationMethodId),
+        );
+
+        return DidcommMessage.unpackToPlainTextMessage(
+          message: signedMessage.toJson(),
+          recipientDidManager: didManager,
+          expectedMessageWrappingTypes: [MessageWrappingType.signedPlaintext],
+        );
+      }
+
+      test('accepts a key listed under authentication', () async {
+        final didDocument = await didManager.getDidDocument();
+
+        final unpacked = await unpackSignedBy(
+          didDocument.authentication.first.id,
+        );
+
+        expect(unpacked.body!['content'], 'Hello, Bob!');
+      });
+
+      for (final relationship in [
+        VerificationRelationship.assertionMethod,
+        VerificationRelationship.keyAgreement,
+      ]) {
+        test('refuses a key listed only under ${relationship.name}', () async {
+          await didManager.addVerificationMethod(
+            otherKeyId,
+            relationships: {relationship},
+          );
+          final didDocument = await didManager.getDidDocument();
+          final otherKey = didDocument.verificationMethod.singleWhere(
+            (method) => method.id != didDocument.authentication.first.id,
+          );
+
+          await expectLater(
+            unpackSignedBy(otherKey.id),
+            throwsA(
+              isA<SsiException>().having(
+                (e) => e.message,
+                'message',
+                contains('not authorized for authentication'),
+              ),
+            ),
+          );
+        });
+      }
+    });
   });
 }
