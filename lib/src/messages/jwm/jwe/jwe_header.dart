@@ -123,8 +123,10 @@ class JweHeader {
         keyType: keyType,
         curve: curve,
       ),
-      agreementPartyVInfo:
-          _buildAgreementPartyVInfo(recipientDidDocuments, curve),
+      agreementPartyVInfo: _buildAgreementPartyVInfo(
+        recipientDidDocuments,
+        curve,
+      ),
       agreementPartyUInfo: _buildAgreementPartyUInfo(
         keyWrappingAlgorithm,
         subjectKeyId,

@@ -12,6 +12,6 @@ class IncompatibleEncryptionAlgorithmWithAuthcrypt extends UnsupportedError {
   IncompatibleEncryptionAlgorithmWithAuthcrypt(
     EncryptionAlgorithm encryptionAlgorithm,
   ) : super(
-          'The encryption algorithm ${encryptionAlgorithm.value} can not be used with ${KeyWrappingAlgorithm.ecdh1Pu.value}. Only ${EncryptionAlgorithm.a256cbc.value} is allowed for use with authcrypt according to the DIDComm specification.',
-        );
+        'The encryption algorithm ${encryptionAlgorithm.value} can not be used with ${KeyWrappingAlgorithm.ecdh1Pu.value}. Only ${EncryptionAlgorithm.a256cbc.value} is allowed for use with authcrypt according to the DIDComm specification.',
+      );
 }

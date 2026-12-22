@@ -15,10 +15,8 @@ import '../common/crypto.dart';
 /// Callback invoked when the connection is attempting to reconnect.
 ///
 /// Provides optional [closeCode] and [closeReason] for the previous disconnect.
-typedef OnReconnectingCallback = void Function({
-  int? closeCode,
-  String? closeReason,
-});
+typedef OnReconnectingCallback =
+    void Function({int? closeCode, String? closeReason});
 
 /// Callback invoked when the connection has successfully reconnected.
 typedef OnReconnectedCallback = void Function();
@@ -71,8 +69,8 @@ class Connection {
     required MediatorClient mediatorClient,
     this.onReconnecting,
     this.onReconnected,
-  })  : _mediatorClient = mediatorClient,
-        _controller = StreamController<Map<String, dynamic>>.broadcast();
+  }) : _mediatorClient = mediatorClient,
+       _controller = StreamController<Map<String, dynamic>>.broadcast();
 
   /// Starts the WebSocket connection and begins listening for messages.
   ///
@@ -85,8 +83,8 @@ class Connection {
         return;
       }
 
-      _authorizationTokens =
-          await _mediatorClient.authorizationProvider?.getAuthorizationTokens();
+      _authorizationTokens = await _mediatorClient.authorizationProvider
+          ?.getAuthorizationTokens();
 
       channel = _mediatorClient.mediatorDidDocument.toWebSocketChannel(
         accessToken: _authorizationTokens?.accessToken,
@@ -104,15 +102,15 @@ class Connection {
           await _lock.synchronized(() async {
             final json = data as String;
             final messageIdOnMediator = hex.encode(
-              sha256Hash(
-                utf8.encode(json),
-              ),
+              sha256Hash(utf8.encode(json)),
             );
 
             if (_mediatorClient.webSocketOptions.deleteOnReceive) {
-              unawaited(_mediatorClient.deleteMessages(
-                messageIds: [messageIdOnMediator],
-              ).catchError(_controller.addError));
+              unawaited(
+                _mediatorClient
+                    .deleteMessages(messageIds: [messageIdOnMediator])
+                    .catchError(_controller.addError),
+              );
             }
 
             // A message may be delivered both over the WebSocket (live
@@ -126,9 +124,7 @@ class Connection {
               return;
             }
 
-            _controller.add(
-              jsonDecode(json) as Map<String, dynamic>,
-            );
+            _controller.add(jsonDecode(json) as Map<String, dynamic>);
           });
         },
         onError: _controller.addError,
@@ -162,7 +158,9 @@ class Connection {
       final senderDid = getDidFromId(_mediatorClient.didKeyId);
 
       if (_mediatorClient
-          .webSocketOptions.statusRequestMessageOptions.shouldSend) {
+          .webSocketOptions
+          .statusRequestMessageOptions
+          .shouldSend) {
         final setupRequestMessage = StatusRequestMessage(
           id: const Uuid().v4(),
           to: [_mediatorClient.mediatorDidDocument.id],
@@ -180,7 +178,9 @@ class Connection {
       }
 
       if (_mediatorClient
-          .webSocketOptions.liveDeliveryChangeMessageOptions.shouldSend) {
+          .webSocketOptions
+          .liveDeliveryChangeMessageOptions
+          .shouldSend) {
         final liveDeliveryChangeMessage = LiveDeliveryChangeMessage(
           id: const Uuid().v4(),
           to: [_mediatorClient.mediatorDidDocument.id],
@@ -192,7 +192,8 @@ class Connection {
           await _mediatorClient.packMessage(
             liveDeliveryChangeMessage,
             messageOptions: _mediatorClient
-                .webSocketOptions.liveDeliveryChangeMessageOptions,
+                .webSocketOptions
+                .liveDeliveryChangeMessageOptions,
           ),
         );
       }
@@ -216,26 +217,29 @@ class Connection {
         // to avoid unbounded memory growth.
         _isDrainingInbox = true;
 
-        unawaited(drainInboxMessages(
-          listMessageIds: _mediatorClient.listInboxMessageIds,
-          fetchMessagesByIds: (ids) => _mediatorClient.fetchMessagesByIds(
-            ids,
-            deleteOnMediator: _mediatorClient.webSocketOptions.deleteOnReceive,
-          ),
-          emit: (message) => _lock.synchronized(() async {
-            if (channel == null) {
-              // connection has been stopped
-              return;
-            }
+        unawaited(
+          drainInboxMessages(
+            listMessageIds: _mediatorClient.listInboxMessageIds,
+            fetchMessagesByIds: (ids) => _mediatorClient.fetchMessagesByIds(
+              ids,
+              deleteOnMediator:
+                  _mediatorClient.webSocketOptions.deleteOnReceive,
+            ),
+            emit: (message) => _lock.synchronized(() async {
+              if (channel == null) {
+                // connection has been stopped
+                return;
+              }
 
-            _controller.add(message);
+              _controller.add(message);
+            }),
+            isActive: () => channel != null,
+            seenMessageIds: _seenMessageIds,
+          ).whenComplete(() {
+            _isDrainingInbox = false;
+            _seenMessageIds.clear();
           }),
-          isActive: () => channel != null,
-          seenMessageIds: _seenMessageIds,
-        ).whenComplete(() {
-          _isDrainingInbox = false;
-          _seenMessageIds.clear();
-        }));
+        );
       }
     });
   }
@@ -252,7 +256,7 @@ class Connection {
   static Future<void> drainInboxMessages({
     required Future<List<String>> Function() listMessageIds,
     required Future<List<Map<String, dynamic>>> Function(List<String> ids)
-        fetchMessagesByIds,
+    fetchMessagesByIds,
     required Future<void> Function(Map<String, dynamic> message) emit,
     required bool Function() isActive,
     required Set<String> seenMessageIds,
@@ -304,9 +308,7 @@ class Connection {
       throw StateError('WebSocket channel is not initialized');
     }
 
-    channel!.sink.add(
-      jsonEncode(message),
-    );
+    channel!.sink.add(jsonEncode(message));
   }
 
   Future<void> _reconnect() async {
@@ -316,9 +318,11 @@ class Connection {
         return;
       } on WebSocketChannelException catch (e) {
         if (e.inner is SocketException) {
-          await Future<void>.delayed(Duration(
-            seconds: _mediatorClient.webSocketOptions.pingIntervalInSeconds,
-          ));
+          await Future<void>.delayed(
+            Duration(
+              seconds: _mediatorClient.webSocketOptions.pingIntervalInSeconds,
+            ),
+          );
           continue;
         }
 

@@ -22,7 +22,7 @@ final _keyTypeToEcCurveMap = {
 /// Returns a record containing the private key bytes and, for ed25519, the public key bytes.
 /// Throws [UnsupportedKeyTypeError] if the key type is not supported.
 ({Uint8List privateKeyBytes, Uint8List? publicKeyBytes})
-    generateEphemeralKeyPair(KeyType keyType) {
+generateEphemeralKeyPair(KeyType keyType) {
   if (keyType == KeyType.ed25519) {
     final keyPair = x25519.generateKeyPair();
 
@@ -36,9 +36,7 @@ final _keyTypeToEcCurveMap = {
     final ecCurve = _keyTypeToEcCurveMap[keyType]!;
 
     return (
-      privateKeyBytes: Uint8List.fromList(
-        ecCurve.generatePrivateKey().bytes,
-      ),
+      privateKeyBytes: Uint8List.fromList(ecCurve.generatePrivateKey().bytes),
       publicKeyBytes: null,
     );
   }

@@ -61,23 +61,15 @@ Future<String> getDidKeyForPrivateKeyPath(String privateKeyPath) async {
   final keyStore = InMemoryKeyStore();
   final wallet = PersistentWallet(keyStore);
 
-  final didManager = DidKeyManager(
-    wallet: wallet,
-    store: InMemoryDidStore(),
-  );
+  final didManager = DidKeyManager(wallet: wallet, store: InMemoryDidStore());
 
   final keyId = 'key-1';
 
-  final privateKeyBytes = await extractPrivateKeyBytes(
-    bobPrivateKeyPath,
-  );
+  final privateKeyBytes = await extractPrivateKeyBytes(bobPrivateKeyPath);
 
   await keyStore.set(
     keyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: privateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: privateKeyBytes),
   );
 
   await didManager.addVerificationMethod(keyId);

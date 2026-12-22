@@ -9,12 +9,13 @@ import '../test/example_configs.dart';
 const messageCount = 5;
 
 Future<ForwardMessage> getForwardMessage(
-    DidDocument aliceDidDocument,
-    DidDocument bobDidDocument,
-    DidDocument bobMediatorDocument,
-    DidSigner aliceSigner,
-    DateTime expiresTime,
-    String content) async {
+  DidDocument aliceDidDocument,
+  DidDocument bobDidDocument,
+  DidDocument bobMediatorDocument,
+  DidSigner aliceSigner,
+  DateTime expiresTime,
+  String content,
+) async {
   final alicePlainTextMassage = PlainTextMessage(
     id: const Uuid().v4(),
     from: aliceDidDocument.id,
@@ -25,20 +26,17 @@ Future<ForwardMessage> getForwardMessage(
 
   alicePlainTextMassage['custom-header'] = 'custom-value';
 
-  prettyPrint(
-    'Plain Text Message for Bob',
-    object: alicePlainTextMassage,
-  );
+  prettyPrint('Plain Text Message for Bob', object: alicePlainTextMassage);
 
   final aliceSignedAndEncryptedMessage =
       await DidcommMessage.packIntoSignedAndEncryptedMessages(
-    alicePlainTextMassage,
-    keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
-    recipientDidDocuments: [bobDidDocument],
-    keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
-    encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
-    signer: aliceSigner,
-  );
+        alicePlainTextMassage,
+        keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
+        recipientDidDocuments: [bobDidDocument],
+        keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
+        encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
+        signer: aliceSigner,
+      );
 
   prettyPrint(
     'Encrypted and Signed Message by Alice',
@@ -102,19 +100,13 @@ void main() async {
 
   await aliceKeyStore.set(
     aliceKeyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: alicePrivateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: alicePrivateKeyBytes),
   );
 
   await aliceDidManager.addVerificationMethod(aliceKeyId);
   final aliceDidDocument = await aliceDidManager.getDidDocument();
 
-  prettyPrint(
-    'Alice DID',
-    object: aliceDidDocument.id,
-  );
+  prettyPrint('Alice DID', object: aliceDidDocument.id);
 
   final aliceSigner = await aliceDidManager.getSigner(
     aliceDidDocument.assertionMethod.first.id,
@@ -125,25 +117,17 @@ void main() async {
 
   await bobKeyStore.set(
     bobKeyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: bobPrivateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: bobPrivateKeyBytes),
   );
 
   await bobDidManager.addVerificationMethod(bobKeyId);
   final bobDidDocument = await bobDidManager.getDidDocument();
 
   // Serialized bobDidDocument needs to shared with sender
-  prettyPrint(
-    'Bob DID Document',
-    object: bobDidDocument,
-  );
+  prettyPrint('Bob DID Document', object: bobDidDocument);
 
-  final bobMediatorDocument =
-      await UniversalDIDResolver.defaultResolver.resolveDid(
-    await readDid(mediatorDidPath),
-  );
+  final bobMediatorDocument = await UniversalDIDResolver.defaultResolver
+      .resolveDid(await readDid(mediatorDidPath));
 
   final aliceMediatorClient = await MediatorClient.init(
     mediatorDidDocument: bobMediatorDocument,
@@ -166,20 +150,11 @@ void main() async {
       mediatorDidDocument: bobMediatorDocument,
       didManager: bobDidManager,
     ),
-    onReconnecting: ({
-      closeCode,
-      closeReason,
-    }) =>
-        prettyPrint(
+    onReconnecting: ({closeCode, closeReason}) => prettyPrint(
       'Bob Mediator Client reconnecting',
-      object: {
-        'closeCode': closeCode,
-        'closeReason': closeReason,
-      },
+      object: {'closeCode': closeCode, 'closeReason': closeReason},
     ),
-    onReconnected: () => prettyPrint(
-      'Bob Mediator Client reconnected',
-    ),
+    onReconnected: () => prettyPrint('Bob Mediator Client reconnected'),
     webSocketOptions: const WebSocketOptions(
       deleteOnReceive: false,
       statusRequestMessageOptions: StatusRequestMessageOptions(
@@ -216,15 +191,15 @@ void main() async {
     (message) async {
       final unpackedMessageByBob =
           await DidcommMessage.unpackToPlainTextMessage(
-        message: message,
-        recipientDidManager: bobDidManager,
-        expectedMessageWrappingTypes: [
-          MessageWrappingType.anoncryptSignPlaintext,
-          MessageWrappingType.authcryptSignPlaintext,
-          MessageWrappingType.authcryptPlaintext,
-          MessageWrappingType.anoncryptAuthcryptPlaintext,
-        ],
-      );
+            message: message,
+            recipientDidManager: bobDidManager,
+            expectedMessageWrappingTypes: [
+              MessageWrappingType.anoncryptSignPlaintext,
+              MessageWrappingType.authcryptSignPlaintext,
+              MessageWrappingType.authcryptPlaintext,
+              MessageWrappingType.anoncryptAuthcryptPlaintext,
+            ],
+          );
 
       prettyPrint(
         'Unpacked Plain Text Message received by Bob via Mediator',
@@ -236,11 +211,10 @@ void main() async {
     cancelOnError: false,
   );
 
-  final initialMessages =
-      await bobMediatorClient.fetchMessages(deleteOnMediator: true);
-  prettyPrint(
-    'messages.length before: ${initialMessages.length}',
+  final initialMessages = await bobMediatorClient.fetchMessages(
+    deleteOnMediator: true,
   );
+  prettyPrint('messages.length before: ${initialMessages.length}');
 
   prettyPrint('ConnectionPool.instance.startConnections');
   await ConnectionPool.instance.startConnections();
@@ -248,12 +222,13 @@ void main() async {
   for (var i = 1; i <= messageCount; i++) {
     await aliceMediatorClient.sendMessage(
       await getForwardMessage(
-          aliceDidDocument,
-          bobDidDocument,
-          bobMediatorDocument,
-          aliceSigner,
-          expiresTime,
-          'Hello, Bob #$messageCount!'),
+        aliceDidDocument,
+        bobDidDocument,
+        bobMediatorDocument,
+        aliceSigner,
+        expiresTime,
+        'Hello, Bob #$messageCount!',
+      ),
     );
   }
 
@@ -264,25 +239,22 @@ void main() async {
 
   sleep(const Duration(seconds: 2));
 
-  final aliceMessages =
-      await bobMediatorClient.fetchMessages(deleteOnMediator: false);
-  prettyPrint(
-    'aliceMessages.length: ${aliceMessages.length}',
+  final aliceMessages = await bobMediatorClient.fetchMessages(
+    deleteOnMediator: false,
   );
+  prettyPrint('aliceMessages.length: ${aliceMessages.length}');
   if (aliceMessages.length != messageCount) {
     throw StateError(
       'Expected $messageCount messages, but got ${aliceMessages.length}',
     );
   }
-  final messagesAfter =
-      await bobMediatorClient.fetchMessages(deleteOnMediator: true);
-  prettyPrint(
-    'messagesAfter.length: ${messagesAfter.length}',
+  final messagesAfter = await bobMediatorClient.fetchMessages(
+    deleteOnMediator: true,
   );
+  prettyPrint('messagesAfter.length: ${messagesAfter.length}');
 
-  final messagesFinal =
-      await bobMediatorClient.fetchMessages(deleteOnMediator: true);
-  prettyPrint(
-    'messagesFinal.length: ${messagesFinal.length}',
+  final messagesFinal = await bobMediatorClient.fetchMessages(
+    deleteOnMediator: true,
   );
+  prettyPrint('messagesFinal.length: ${messagesFinal.length}');
 }

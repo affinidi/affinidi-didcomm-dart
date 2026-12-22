@@ -52,10 +52,7 @@ void main() async {
           aliceDidDocument.assertionMethod.first.id,
         );
 
-        await bobWallet.generateKey(
-          keyId: bobKeyId,
-          keyType: keyType,
-        );
+        await bobWallet.generateKey(keyId: bobKeyId, keyType: keyType);
 
         await bobDidManager.addVerificationMethod(bobKeyId);
         bobDidDocument = await bobDidManager.getDidDocument();
@@ -67,10 +64,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = plainTextMessage;
 
@@ -81,17 +78,14 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
         },
       );
 
@@ -101,10 +95,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoSignedMessage(
             plainTextMessage,
@@ -119,17 +113,14 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
         },
       );
 
@@ -139,9 +130,9 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            to: [bobDidDocument.id],
-          );
+                content,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoEncryptedMessage(
             plainTextMessage,
@@ -159,34 +150,22 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
           final actualJweHeader = jweHeaderConverter.fromJson(sut.protected);
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
 
-          expect(
-            actualPlainTextMessage.from,
-            isNull,
-          );
+          expect(actualPlainTextMessage.from, isNull);
 
-          expect(
-            actualJweHeader.subjectKeyId,
-            isNull,
-          );
+          expect(actualJweHeader.subjectKeyId, isNull);
 
-          expect(
-            actualJweHeader.agreementPartyUInfo,
-            isNull,
-          );
+          expect(actualJweHeader.agreementPartyUInfo, isNull);
         },
       );
 
@@ -196,10 +175,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoEncryptedMessage(
             plainTextMessage,
@@ -218,17 +197,14 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
         },
       );
 
@@ -238,10 +214,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoSignedAndEncryptedMessages(
             plainTextMessage,
@@ -263,30 +239,21 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-            expectedSigners: [expectedSigner],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+                expectedSigners: [expectedSigner],
+              );
 
           final actualJweHeader = jweHeaderConverter.fromJson(sut.protected);
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
 
-          expect(
-            actualJweHeader.subjectKeyId,
-            isNull,
-          );
+          expect(actualJweHeader.subjectKeyId, isNull);
 
-          expect(
-            actualJweHeader.agreementPartyUInfo,
-            isNull,
-          );
+          expect(actualJweHeader.agreementPartyUInfo, isNull);
         },
       );
 
@@ -296,10 +263,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoSignedAndEncryptedMessages(
             plainTextMessage,
@@ -322,18 +289,15 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-            expectedSigners: [expectedSigner],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+                expectedSigners: [expectedSigner],
+              );
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
         },
       );
 
@@ -343,19 +307,19 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut =
               await DidcommMessage.packIntoAnoncryptAndAuthcryptMessages(
-            plainTextMessage,
-            keyPair: aliceKeyPair,
-            didKeyId: aliceDidDocument.keyAgreement.first.id,
-            recipientDidDocuments: [bobDidDocument],
-            encryptionAlgorithm: encryptionAlgorithm,
-          );
+                plainTextMessage,
+                keyPair: aliceKeyPair,
+                didKeyId: aliceDidDocument.keyAgreement.first.id,
+                recipientDidDocuments: [bobDidDocument],
+                encryptionAlgorithm: encryptionAlgorithm,
+              );
 
           final sharedMessageToBobInJson = jsonEncode(sut);
 
@@ -365,29 +329,20 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
           final actualJweHeader = jweHeaderConverter.fromJson(sut.protected);
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
 
-          expect(
-            actualJweHeader.subjectKeyId,
-            isNull,
-          );
+          expect(actualJweHeader.subjectKeyId, isNull);
 
-          expect(
-            actualJweHeader.agreementPartyUInfo,
-            isNull,
-          );
+          expect(actualJweHeader.agreementPartyUInfo, isNull);
         },
       );
 
@@ -397,10 +352,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoEncryptedMessage(
             plainTextMessage,
@@ -418,17 +373,14 @@ void main() async {
 
           final actualPlainTextMessage =
               await DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: expectedMessageWrappingTypes,
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: expectedMessageWrappingTypes,
+              );
 
-          expect(
-            actualPlainTextMessage.body?['content'],
-            expectedBodyContent,
-          );
+          expect(actualPlainTextMessage.body?['content'], expectedBodyContent);
         },
       );
 
@@ -438,10 +390,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = plainTextMessage;
           final sharedMessageToBobInJson = jsonEncode(sut);
@@ -451,12 +403,12 @@ void main() async {
 
           final actualPlainTextMessageFuture =
               DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [expectedMessageWrappingType],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [expectedMessageWrappingType],
+              );
 
           expect(
             () async => await actualPlainTextMessageFuture,
@@ -477,10 +429,10 @@ void main() async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            from: aliceDidDocument.id,
-            to: [bobDidDocument.id],
-          );
+                content,
+                from: aliceDidDocument.id,
+                to: [bobDidDocument.id],
+              );
 
           final sut = await DidcommMessage.packIntoEncryptedMessage(
             plainTextMessage,
@@ -494,14 +446,14 @@ void main() async {
 
           final actualPlainTextMessageFuture =
               DidcommMessage.unpackToPlainTextMessage(
-            message: jsonDecode(
-              sharedMessageToBobInJson,
-            ) as Map<String, dynamic>,
-            recipientDidManager: bobDidManager,
-            expectedMessageWrappingTypes: [
-              MessageWrappingType.anoncryptPlaintext
-            ],
-          );
+                message:
+                    jsonDecode(sharedMessageToBobInJson)
+                        as Map<String, dynamic>,
+                recipientDidManager: bobDidManager,
+                expectedMessageWrappingTypes: [
+                  MessageWrappingType.anoncryptPlaintext,
+                ],
+              );
 
           expect(
             () async => await actualPlainTextMessageFuture,
@@ -521,15 +473,15 @@ void main() async {
           'should fail to unpack',
           '${MessageWrappingType.anoncryptPlaintext.name}, ${MessageWrappingType.anoncryptSignPlaintext.name},',
           'and ${MessageWrappingType.anoncryptAuthcryptPlaintext.name} messages',
-          'if skid or apu is non null'
+          'if skid or apu is non null',
         ].join(' '),
         () async {
           const content = 'Hello, Bob!';
           final plainTextMessage =
               MessageAssertionService.createPlainTextMessageAssertion(
-            content,
-            to: [bobDidDocument.id],
-          );
+                content,
+                to: [bobDidDocument.id],
+              );
 
           final messages = [
             await DidcommMessage.packIntoEncryptedMessage(
@@ -558,29 +510,28 @@ void main() async {
 
           for (final message in messages) {
             final jweHeader = jweHeaderConverter
-                .fromJson(
-                  message['protected'] as String,
-                )
+                .fromJson(message['protected'] as String)
                 .toJson();
 
             // simulate a malicious intermediary that tampers with the message
             // by adding skid to the JWE header
             jweHeader['skid'] = 'some-skid';
-            message['protected'] =
-                jweHeaderConverter.toJson(JweHeader.fromJson(jweHeader));
+            message['protected'] = jweHeaderConverter.toJson(
+              JweHeader.fromJson(jweHeader),
+            );
 
             final sharedMessageToBobInJson = jsonEncode(message);
 
             final actualPlainTextMessageFuture =
                 DidcommMessage.unpackToPlainTextMessage(
-              message: jsonDecode(
-                sharedMessageToBobInJson,
-              ) as Map<String, dynamic>,
-              recipientDidManager: bobDidManager,
-              expectedMessageWrappingTypes: [
-                MessageWrappingType.anoncryptPlaintext
-              ],
-            );
+                  message:
+                      jsonDecode(sharedMessageToBobInJson)
+                          as Map<String, dynamic>,
+                  recipientDidManager: bobDidManager,
+                  expectedMessageWrappingTypes: [
+                    MessageWrappingType.anoncryptPlaintext,
+                  ],
+                );
 
             expect(
               () async => await actualPlainTextMessageFuture,
@@ -596,9 +547,7 @@ void main() async {
 
           for (final message in messages) {
             final jweHeader = jweHeaderConverter
-                .fromJson(
-                  message['protected'] as String,
-                )
+                .fromJson(message['protected'] as String)
                 .toJson();
 
             jweHeader['skid'] = null;
@@ -606,21 +555,22 @@ void main() async {
             // simulate a malicious intermediary that tampers with the message
             // by adding apu to the JWE header
             jweHeader['apu'] = 'some-apu';
-            message['protected'] =
-                jweHeaderConverter.toJson(JweHeader.fromJson(jweHeader));
+            message['protected'] = jweHeaderConverter.toJson(
+              JweHeader.fromJson(jweHeader),
+            );
 
             final sharedMessageToBobInJson = jsonEncode(message);
 
             final actualPlainTextMessageFuture =
                 DidcommMessage.unpackToPlainTextMessage(
-              message: jsonDecode(
-                sharedMessageToBobInJson,
-              ) as Map<String, dynamic>,
-              recipientDidManager: bobDidManager,
-              expectedMessageWrappingTypes: [
-                MessageWrappingType.anoncryptPlaintext
-              ],
-            );
+                  message:
+                      jsonDecode(sharedMessageToBobInJson)
+                          as Map<String, dynamic>,
+                  recipientDidManager: bobDidManager,
+                  expectedMessageWrappingTypes: [
+                    MessageWrappingType.anoncryptPlaintext,
+                  ],
+                );
 
             expect(
               () async => await actualPlainTextMessageFuture,

@@ -36,25 +36,27 @@ extension DidDocumentExtension on DidDocument {
     final serviceType = mediatorServiceType.value;
 
     final service = this.service.firstWhere(
-          (service) => _serviceTypeMatches(service.type, serviceType),
-          orElse: () => throw ArgumentError(
-            'DID Document does not have a service with type $serviceType',
-            'didDocument',
-          ),
-        );
+      (service) => _serviceTypeMatches(service.type, serviceType),
+      orElse: () => throw ArgumentError(
+        'DID Document does not have a service with type $serviceType',
+        'didDocument',
+      ),
+    );
 
     final serviceEndpoint = service.getDidcommServiceEndpoints().firstWhere(
-          (endpoint) => endpoint.uri.startsWith('https://'),
-          orElse: () => throw ArgumentError(
-            'Can not find https endpoint in $serviceType service',
-            'didDocument',
-          ),
-        );
+      (endpoint) => endpoint.uri.startsWith('https://'),
+      orElse: () => throw ArgumentError(
+        'Can not find https endpoint in $serviceType service',
+        'didDocument',
+      ),
+    );
 
-    return Dio(BaseOptions(
-      baseUrl: serviceEndpoint.uri,
-      contentType: 'application/json',
-    ));
+    return Dio(
+      BaseOptions(
+        baseUrl: serviceEndpoint.uri,
+        contentType: 'application/json',
+      ),
+    );
   }
 
   /// Creates a [IOWebSocketChannel] for the `didcomm-messaging` service endpoint in this DID Document.
@@ -70,20 +72,20 @@ extension DidDocumentExtension on DidDocument {
     final serviceType = DidDocumentServiceType.didCommMessaging.value;
 
     final service = this.service.firstWhere(
-          (service) => _serviceTypeMatches(service.type, serviceType),
-          orElse: () => throw ArgumentError(
-            'DID Document does not have a service with type $serviceType',
-            'didDocument',
-          ),
-        );
+      (service) => _serviceTypeMatches(service.type, serviceType),
+      orElse: () => throw ArgumentError(
+        'DID Document does not have a service with type $serviceType',
+        'didDocument',
+      ),
+    );
 
     final serviceEndpoint = service.getDidcommServiceEndpoints().firstWhere(
-          (endpoint) => endpoint.uri.startsWith('wss://'),
-          orElse: () => throw ArgumentError(
-            'Can not find wss endpoint in $serviceType service',
-            'didDocument',
-          ),
-        );
+      (endpoint) => endpoint.uri.startsWith('wss://'),
+      orElse: () => throw ArgumentError(
+        'Can not find wss endpoint in $serviceType service',
+        'didDocument',
+      ),
+    );
 
     return IOWebSocketChannel.connect(
       Uri.parse(serviceEndpoint.uri),
@@ -107,7 +109,8 @@ extension DidDocumentExtension on DidDocument {
   /// Returns the first [ServiceEndpoint] of the given [serviceType], or null if not found.
   ServiceEndpoint? getFirstServiceByType(DidDocumentServiceType serviceType) {
     return service.firstWhereOrNull(
-        (item) => _serviceTypeMatches(item.type, serviceType.value));
+      (item) => _serviceTypeMatches(item.type, serviceType.value),
+    );
   }
 
   /// Matches and returns key IDs in this DID Document's key agreement section that are compatible with all [otherDidDocuments].
@@ -119,9 +122,7 @@ extension DidDocumentExtension on DidDocument {
     required List<DidDocument> otherDidDocuments,
   }) {
     final ownCurves = Set<CurveType>.from(
-      keyAgreement.map(_getCurve).where(
-            (type) => type != null,
-          ),
+      keyAgreement.map(_getCurve).where((type) => type != null),
     );
 
     final matchedCurves = ownCurves.where(
@@ -134,9 +135,7 @@ extension DidDocumentExtension on DidDocument {
 
     return matchedCurves.map((curve) {
       return keyAgreement
-          .firstWhere(
-            (keyAgreement) => _getCurve(keyAgreement) == curve,
-          )
+          .firstWhere((keyAgreement) => _getCurve(keyAgreement) == curve)
           .didKeyId;
     }).toList();
   }

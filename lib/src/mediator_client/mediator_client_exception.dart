@@ -15,15 +15,15 @@ class MediatorClientException extends DioException {
   ///
   /// The [innerException] is the original DioException thrown during mediator communication.
   MediatorClientException({required DioException innerException})
-      : innerMessage = _composeMessage(innerException),
-        super(
-          requestOptions: innerException.requestOptions,
-          error: innerException.error,
-          message: innerException.message,
-          response: innerException.response,
-          stackTrace: innerException.stackTrace,
-          type: innerException.type,
-        );
+    : innerMessage = _composeMessage(innerException),
+      super(
+        requestOptions: innerException.requestOptions,
+        error: innerException.error,
+        message: innerException.message,
+        response: innerException.response,
+        stackTrace: innerException.stackTrace,
+        type: innerException.type,
+      );
 
   /// Returns a formatted string describing the mediator error, including status code and details.
   @override

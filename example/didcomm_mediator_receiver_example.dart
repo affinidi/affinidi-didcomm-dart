@@ -30,25 +30,17 @@ void main() async {
 
   await receiverKeyStore.set(
     receiverKeyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: receiverPrivateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: receiverPrivateKeyBytes),
   );
 
   await receiverDidManager.addVerificationMethod(receiverKeyId);
   final receiverDidDocument = await receiverDidManager.getDidDocument();
 
   // Serialized receiverMediatorDocument needs to shared with sender
-  prettyPrint(
-    'Receiver DID Document',
-    object: receiverDidDocument,
-  );
+  prettyPrint('Receiver DID Document', object: receiverDidDocument);
 
-  final receiverMediatorDocument =
-      await UniversalDIDResolver.defaultResolver.resolveDid(
-    await readDid(mediatorDidPath),
-  );
+  final receiverMediatorDocument = await UniversalDIDResolver.defaultResolver
+      .resolveDid(await readDid(mediatorDidPath));
 
   final receiverMediatorClient = await MediatorClient.init(
     mediatorDidDocument: receiverMediatorDocument,
@@ -70,9 +62,7 @@ void main() async {
     ownDidDocument: receiverDidDocument,
     theirDids: [senderDid],
     mediatorClient: receiverMediatorClient,
-    expiresTime: DateTime.now().toUtc().add(
-          const Duration(minutes: 3),
-        ),
+    expiresTime: DateTime.now().toUtc().add(const Duration(minutes: 3)),
   );
 
   prettyPrint('Receiver is fetching messages...');
@@ -82,15 +72,15 @@ void main() async {
   for (final message in messages) {
     final originalPlainTextMessageFromSender =
         await DidcommMessage.unpackToPlainTextMessage(
-      message: message,
-      recipientDidManager: receiverDidManager,
-      expectedMessageWrappingTypes: [
-        MessageWrappingType.anoncryptSignPlaintext,
-        MessageWrappingType.authcryptSignPlaintext,
-        MessageWrappingType.authcryptPlaintext,
-        MessageWrappingType.anoncryptAuthcryptPlaintext,
-      ],
-    );
+          message: message,
+          recipientDidManager: receiverDidManager,
+          expectedMessageWrappingTypes: [
+            MessageWrappingType.anoncryptSignPlaintext,
+            MessageWrappingType.authcryptSignPlaintext,
+            MessageWrappingType.authcryptPlaintext,
+            MessageWrappingType.anoncryptAuthcryptPlaintext,
+          ],
+        );
 
     prettyPrint(
       'Unpacked Plain Text Message received by Receiver via Mediator',

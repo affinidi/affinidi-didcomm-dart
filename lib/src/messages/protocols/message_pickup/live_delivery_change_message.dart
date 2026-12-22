@@ -32,10 +32,7 @@ class LiveDeliveryChangeMessage extends MessagePickupMessage {
     required super.from,
     super.expiresTime,
     super.returnRoute,
-  }) : super(
-          type: messageType,
-          body: {'live_delivery': liveDelivery},
-        );
+  }) : super(type: messageType, body: {'live_delivery': liveDelivery});
 
   /// Creates a [LiveDeliveryChangeMessage] from a JSON map.
   ///

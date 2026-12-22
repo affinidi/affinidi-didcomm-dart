@@ -28,10 +28,7 @@ class SignedMessage extends DidcommMessage {
   ///
   /// [payload]: The base64url-encoded payload.
   /// [signatures]: List of signatures over the payload.
-  SignedMessage({
-    required this.payload,
-    required this.signatures,
-  });
+  SignedMessage({required this.payload, required this.signatures});
 
   /// Packs a [DidcommMessage] into a [SignedMessage] using the provided [signer].
   ///
@@ -102,7 +99,9 @@ class SignedMessage extends DidcommMessage {
       );
 
       final isValid = verifier.verify(
-          ascii.encode('${signature.protected}.$payload'), signature.signature);
+        ascii.encode('${signature.protected}.$payload'),
+        signature.signature,
+      );
 
       if (!isValid) {
         return false;

@@ -187,10 +187,7 @@ class Scope {
   ///
   /// Additional parameters and usage details should be provided based on the
   /// implementation of the [Scope] class.
-  Scope({
-    this.scope,
-    this.stateName,
-  });
+  Scope({this.scope, this.stateName});
 
   /// Returns the scope code if defined, otherwise the state name.
   /// Throws an [ArgumentError] if neither is provided.
@@ -203,9 +200,7 @@ class Scope {
       return stateName!;
     }
 
-    throw ArgumentError(
-      'Scope must be provided or stateName must not be null',
-    );
+    throw ArgumentError('Scope must be provided or stateName must not be null');
   }
 }
 

@@ -7,9 +7,7 @@ import 'utils/create_message_assertion.dart';
 
 void main() async {
   final keyWrappingToEncryptionAlgorithms = {
-    KeyWrappingAlgorithm.ecdh1Pu: [
-      EncryptionAlgorithm.a256cbc,
-    ],
+    KeyWrappingAlgorithm.ecdh1Pu: [EncryptionAlgorithm.a256cbc],
     KeyWrappingAlgorithm.ecdhEs: [
       EncryptionAlgorithm.a256cbc,
       EncryptionAlgorithm.a256gcm,
@@ -31,10 +29,7 @@ void main() async {
         KeyType.p521,
       ]) {
         group(keyType.name, () {
-          for (final didType in [
-            'did:key',
-            'did:peer',
-          ]) {
+          for (final didType in ['did:key', 'did:peer']) {
             group(didType, () {
               final aliceKeyId = 'alice-key-1-${keyType.name}';
               final bobKeyId = 'bob-key-1-${keyType.name}';
@@ -75,14 +70,16 @@ void main() async {
 
                 // TODO: remove when Dart SSI updated
                 if (!useDidKey && keyType == KeyType.secp256k1) {
-                  await aliceDidManager
-                      .addVerificationMethod(aliceKeyId, relationships: {
-                    VerificationRelationship.authentication,
-                    VerificationRelationship.assertionMethod,
-                    VerificationRelationship.capabilityInvocation,
-                    VerificationRelationship.capabilityDelegation,
-                    VerificationRelationship.keyAgreement
-                  });
+                  await aliceDidManager.addVerificationMethod(
+                    aliceKeyId,
+                    relationships: {
+                      VerificationRelationship.authentication,
+                      VerificationRelationship.assertionMethod,
+                      VerificationRelationship.capabilityInvocation,
+                      VerificationRelationship.capabilityDelegation,
+                      VerificationRelationship.keyAgreement,
+                    },
+                  );
                 } else {
                   await aliceDidManager.addVerificationMethod(aliceKeyId);
                 }
@@ -93,21 +90,20 @@ void main() async {
                   aliceDidDocument.assertionMethod.first.id,
                 );
 
-                await bobWallet.generateKey(
-                  keyId: bobKeyId,
-                  keyType: keyType,
-                );
+                await bobWallet.generateKey(keyId: bobKeyId, keyType: keyType);
 
                 // TODO: remove when Dart SSI updated
                 if (!useDidKey && keyType == KeyType.secp256k1) {
-                  await bobDidManager
-                      .addVerificationMethod(bobKeyId, relationships: {
-                    VerificationRelationship.authentication,
-                    VerificationRelationship.assertionMethod,
-                    VerificationRelationship.capabilityInvocation,
-                    VerificationRelationship.capabilityDelegation,
-                    VerificationRelationship.keyAgreement
-                  });
+                  await bobDidManager.addVerificationMethod(
+                    bobKeyId,
+                    relationships: {
+                      VerificationRelationship.authentication,
+                      VerificationRelationship.assertionMethod,
+                      VerificationRelationship.capabilityInvocation,
+                      VerificationRelationship.capabilityDelegation,
+                      VerificationRelationship.keyAgreement,
+                    },
+                  );
                 } else {
                   await bobDidManager.addVerificationMethod(bobKeyId);
                 }
@@ -130,12 +126,12 @@ void main() async {
                         'Pack and unpack encrypted message successfully',
                         () async {
                           const content = 'Hello, Bob!';
-                          final plainTextMessage = MessageAssertionService
-                              .createPlainTextMessageAssertion(
-                            content,
-                            from: aliceDidDocument.id,
-                            to: [bobDidDocument.id],
-                          );
+                          final plainTextMessage =
+                              MessageAssertionService.createPlainTextMessageAssertion(
+                                content,
+                                from: aliceDidDocument.id,
+                                to: [bobDidDocument.id],
+                              );
 
                           final signedMessage = await SignedMessage.pack(
                             plainTextMessage,
@@ -143,12 +139,10 @@ void main() async {
                           );
 
                           // find keys whose curve is common in other DID Documents
-                          final aliceMatchedDidKeyIds =
-                              aliceDidDocument.matchKeysInKeyAgreement(
-                            otherDidDocuments: [
-                              bobDidDocument,
-                            ],
-                          );
+                          final aliceMatchedDidKeyIds = aliceDidDocument
+                              .matchKeysInKeyAgreement(
+                                otherDidDocuments: [bobDidDocument],
+                              );
 
                           final sut = await EncryptedMessage.pack(
                             signedMessage,
@@ -163,7 +157,7 @@ void main() async {
                             keyType: isAuthenticated
                                 ? null
                                 : [
-                                    bobDidDocument
+                                    bobDidDocument,
                                     // other recipients here
                                   ].getCommonKeyTypesInKeyAgreements().first,
                             recipientDidDocuments: [bobDidDocument],
@@ -179,20 +173,25 @@ void main() async {
 
                           final actualPlainTextMessage =
                               await DidcommMessage.unpackToPlainTextMessage(
-                            message: jsonDecode(
-                              sharedMessageToBobInJson,
-                            ) as Map<String, dynamic>,
-                            recipientDidManager: bobDidManager,
-                            validateAddressingConsistency: true,
-                            expectedMessageWrappingTypes: [
-                              isAuthenticated
-                                  ? MessageWrappingType.authcryptSignPlaintext
-                                  : MessageWrappingType.anoncryptSignPlaintext,
-                            ],
-                            expectedSigners: [
-                              aliceDidDocument.assertionMethod.first.didKeyId,
-                            ],
-                          );
+                                message:
+                                    jsonDecode(sharedMessageToBobInJson)
+                                        as Map<String, dynamic>,
+                                recipientDidManager: bobDidManager,
+                                validateAddressingConsistency: true,
+                                expectedMessageWrappingTypes: [
+                                  isAuthenticated
+                                      ? MessageWrappingType
+                                            .authcryptSignPlaintext
+                                      : MessageWrappingType
+                                            .anoncryptSignPlaintext,
+                                ],
+                                expectedSigners: [
+                                  aliceDidDocument
+                                      .assertionMethod
+                                      .first
+                                      .didKeyId,
+                                ],
+                              );
 
                           expect(actualPlainTextMessage, isNotNull);
                           expect(
@@ -200,16 +199,16 @@ void main() async {
                             expectedBodyContent,
                           );
 
-                          final actualJweHeader =
-                              const JweHeaderConverter().fromJson(
-                            sut.protected,
-                          );
+                          final actualJweHeader = const JweHeaderConverter()
+                              .fromJson(sut.protected);
 
                           // make sure sender identity does not leak for anonymous authentication
                           if (isAuthenticated) {
                             expect(actualJweHeader.subjectKeyId, isNotNull);
                             expect(
-                                actualJweHeader.agreementPartyUInfo, isNotNull);
+                              actualJweHeader.agreementPartyUInfo,
+                              isNotNull,
+                            );
                           } else {
                             expect(actualJweHeader.subjectKeyId, isNull);
                             expect(actualJweHeader.agreementPartyUInfo, isNull);
@@ -221,20 +220,18 @@ void main() async {
                         'Fails to unpack encrypted message with authentication due to missing key',
                         () async {
                           const content = 'Hello, Bob!';
-                          final plainTextMessage = MessageAssertionService
-                              .createPlainTextMessageAssertion(
-                            content,
-                            from: aliceDidDocument.id,
-                            to: [bobDidDocument.id],
-                          );
+                          final plainTextMessage =
+                              MessageAssertionService.createPlainTextMessageAssertion(
+                                content,
+                                from: aliceDidDocument.id,
+                                to: [bobDidDocument.id],
+                              );
 
                           // find keys whose curve is common in other DID Documents
-                          final aliceMatchedDidKeyIds =
-                              aliceDidDocument.matchKeysInKeyAgreement(
-                            otherDidDocuments: [
-                              bobDidDocument,
-                            ],
-                          );
+                          final aliceMatchedDidKeyIds = aliceDidDocument
+                              .matchKeysInKeyAgreement(
+                                otherDidDocuments: [bobDidDocument],
+                              );
 
                           final sut = await EncryptedMessage.pack(
                             plainTextMessage,
@@ -247,7 +244,7 @@ void main() async {
                             keyType: isAuthenticated
                                 ? null
                                 : [
-                                    bobDidDocument
+                                    bobDidDocument,
                                     // other recipients here
                                   ].getCommonKeyTypesInKeyAgreements().first,
                             recipientDidDocuments: [bobDidDocument],
@@ -258,9 +255,9 @@ void main() async {
                           final sharedMessageToBobInJson = jsonEncode(sut);
 
                           // Simulate a missing key by modifying the recipient's key ID
-                          final receivedMessage = jsonDecode(
-                            sharedMessageToBobInJson,
-                          ) as Map<String, dynamic>;
+                          final receivedMessage =
+                              jsonDecode(sharedMessageToBobInJson)
+                                  as Map<String, dynamic>;
 
                           // ignore: avoid_dynamic_calls
                           receivedMessage['recipients'][0]['header']['kid'] =
@@ -268,9 +265,9 @@ void main() async {
 
                           final actualFuture =
                               DidcommMessage.unpackToPlainTextMessage(
-                            message: receivedMessage,
-                            recipientDidManager: bobDidManager,
-                          );
+                                message: receivedMessage,
+                                recipientDidManager: bobDidManager,
+                              );
 
                           await expectLater(
                             actualFuture,
@@ -286,84 +283,86 @@ void main() async {
               }
 
               group(
-                  'Prevent ${EncryptionAlgorithm.a256gcm.value} to be used together with ${KeyWrappingAlgorithm.ecdh1Pu}',
-                  () {
-                test('Should fail to pack', () async {
-                  const content = 'Hello, Bob!';
-                  final plainTextMessage =
-                      MessageAssertionService.createPlainTextMessageAssertion(
-                    content,
-                    from: aliceDidDocument.id,
-                    to: [bobDidDocument.id],
-                  );
+                'Prevent ${EncryptionAlgorithm.a256gcm.value} to be used together with ${KeyWrappingAlgorithm.ecdh1Pu}',
+                () {
+                  test('Should fail to pack', () async {
+                    const content = 'Hello, Bob!';
+                    final plainTextMessage =
+                        MessageAssertionService.createPlainTextMessageAssertion(
+                          content,
+                          from: aliceDidDocument.id,
+                          to: [bobDidDocument.id],
+                        );
 
-                  final actualFuture = EncryptedMessage.pack(
-                    plainTextMessage,
-                    keyPair: await aliceDidManager.getKeyPairByDidKeyId(
-                      aliceDidDocument.assertionMethod.first.didKeyId,
-                    ),
-                    didKeyId: aliceDidDocument.assertionMethod.first.didKeyId,
-                    recipientDidDocuments: [bobDidDocument],
-                    encryptionAlgorithm: EncryptionAlgorithm.a256gcm,
-                    keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdh1Pu,
-                  );
+                    final actualFuture = EncryptedMessage.pack(
+                      plainTextMessage,
+                      keyPair: await aliceDidManager.getKeyPairByDidKeyId(
+                        aliceDidDocument.assertionMethod.first.didKeyId,
+                      ),
+                      didKeyId: aliceDidDocument.assertionMethod.first.didKeyId,
+                      recipientDidDocuments: [bobDidDocument],
+                      encryptionAlgorithm: EncryptionAlgorithm.a256gcm,
+                      keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdh1Pu,
+                    );
 
-                  await expectLater(
-                    actualFuture,
-                    throwsA(
-                      isA<IncompatibleEncryptionAlgorithmWithAuthcrypt>(),
-                    ),
-                  );
-                });
+                    await expectLater(
+                      actualFuture,
+                      throwsA(
+                        isA<IncompatibleEncryptionAlgorithmWithAuthcrypt>(),
+                      ),
+                    );
+                  });
 
-                test('Should fail to unpack', () async {
-                  const content = 'Hello, Bob!';
-                  final plainTextMessage =
-                      MessageAssertionService.createPlainTextMessageAssertion(
-                    content,
-                    from: aliceDidDocument.id,
-                    to: [bobDidDocument.id],
-                  );
+                  test('Should fail to unpack', () async {
+                    const content = 'Hello, Bob!';
+                    final plainTextMessage =
+                        MessageAssertionService.createPlainTextMessageAssertion(
+                          content,
+                          from: aliceDidDocument.id,
+                          to: [bobDidDocument.id],
+                        );
 
-                  final encryptedMessage = await EncryptedMessage.pack(
-                    plainTextMessage,
-                    keyPair: await aliceDidManager.getKeyPairByDidKeyId(
-                      aliceDidDocument.assertionMethod.first.didKeyId,
-                    ),
-                    didKeyId: aliceDidDocument.assertionMethod.first.didKeyId,
-                    recipientDidDocuments: [bobDidDocument],
-                    encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
-                    keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdh1Pu,
-                  );
+                    final encryptedMessage = await EncryptedMessage.pack(
+                      plainTextMessage,
+                      keyPair: await aliceDidManager.getKeyPairByDidKeyId(
+                        aliceDidDocument.assertionMethod.first.didKeyId,
+                      ),
+                      didKeyId: aliceDidDocument.assertionMethod.first.didKeyId,
+                      recipientDidDocuments: [bobDidDocument],
+                      encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
+                      keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdh1Pu,
+                    );
 
-                  final converter = const JweHeaderConverter();
+                    final converter = const JweHeaderConverter();
 
-                  final json = encryptedMessage.toJson();
-                  final jwe = converter.fromJson(json['protected'] as String);
+                    final json = encryptedMessage.toJson();
+                    final jwe = converter.fromJson(json['protected'] as String);
 
-                  // Simulate a message with a256gcm encryption algorithm with ecdh1Pu
-                  final modifiedJwe = JweHeader(
-                    keyWrappingAlgorithm: jwe.keyWrappingAlgorithm,
-                    encryptionAlgorithm: EncryptionAlgorithm.a256gcm,
-                    ephemeralKey: jwe.ephemeralKey,
-                    agreementPartyVInfo: jwe.agreementPartyVInfo,
-                  );
+                    // Simulate a message with a256gcm encryption algorithm with ecdh1Pu
+                    final modifiedJwe = JweHeader(
+                      keyWrappingAlgorithm: jwe.keyWrappingAlgorithm,
+                      encryptionAlgorithm: EncryptionAlgorithm.a256gcm,
+                      ephemeralKey: jwe.ephemeralKey,
+                      agreementPartyVInfo: jwe.agreementPartyVInfo,
+                    );
 
-                  json['protected'] = converter.toJson(modifiedJwe);
+                    json['protected'] = converter.toJson(modifiedJwe);
 
-                  final actualFuture = DidcommMessage.unpackToPlainTextMessage(
-                    message: json,
-                    recipientDidManager: bobDidManager,
-                  );
+                    final actualFuture =
+                        DidcommMessage.unpackToPlainTextMessage(
+                          message: json,
+                          recipientDidManager: bobDidManager,
+                        );
 
-                  await expectLater(
-                    actualFuture,
-                    throwsA(
-                      isA<IncompatibleEncryptionAlgorithmWithAuthcrypt>(),
-                    ),
-                  );
-                });
-              });
+                    await expectLater(
+                      actualFuture,
+                      throwsA(
+                        isA<IncompatibleEncryptionAlgorithmWithAuthcrypt>(),
+                      ),
+                    );
+                  });
+                },
+              );
             });
           }
         });

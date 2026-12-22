@@ -48,10 +48,8 @@ void main() async {
 
   prettyPrint('Bob DID Document', object: bobDidDocument);
 
-  final bobMediatorDocument =
-      await UniversalDIDResolver.defaultResolver.resolveDid(
-    await readDid(mediatorDidPath),
-  );
+  final bobMediatorDocument = await UniversalDIDResolver.defaultResolver
+      .resolveDid(await readDid(mediatorDidPath));
 
   prettyPrint('Bob Mediator Document', object: bobMediatorDocument);
 
@@ -69,13 +67,13 @@ void main() async {
 
   final aliceSignedAndEncryptedMessage =
       await DidcommMessage.packIntoSignedAndEncryptedMessages(
-    alicePlainTextMassage,
-    keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
-    recipientDidDocuments: [bobDidDocument],
-    keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
-    encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
-    signer: aliceSigner,
-  );
+        alicePlainTextMassage,
+        keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
+        recipientDidDocuments: [bobDidDocument],
+        keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
+        encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
+        signer: aliceSigner,
+      );
 
   prettyPrint(
     'Encrypted and Signed Message by Alice',
@@ -125,17 +123,18 @@ void main() async {
 
   // Alice shall not send a message
   try {
-    await aliceMediatorClient.sendMessage(
-      forwardMessage,
-    );
+    await aliceMediatorClient.sendMessage(forwardMessage);
     throw Exception(
-        'No error, Alice did send a message, are we using a mediator with explicit allow per DID?');
+      'No error, Alice did send a message, are we using a mediator with explicit allow per DID?',
+    );
   } on MediatorClientException catch (e) {
     // Mediators before 0.25 name the reason; later ones only say the
     // delivery was refused. They hide the reason on purpose, so a sender
     // cannot learn whether the recipient exists or what its ACLs allow.
-    final isAccessListDenial = e.innerMessage
-            .contains('Delivery blocked due to ACLs (access_list denied)') ||
+    final isAccessListDenial =
+        e.innerMessage.contains(
+          'Delivery blocked due to ACLs (access_list denied)',
+        ) ||
         e.innerMessage.contains('e.p.delivery.refused');
 
     if (!isAccessListDenial) {
@@ -173,8 +172,9 @@ void main() async {
 
   prettyPrint('bobAccessListUpdateMessage', object: bobAccessListUpdateMessage);
 
-  final bobAccessListUpdateSentMessage =
-      await bobMediatorClient.sendTrustTask(bobAccessListUpdateMessage);
+  final bobAccessListUpdateSentMessage = await bobMediatorClient.sendTrustTask(
+    bobAccessListUpdateMessage,
+  );
 
   prettyPrint(
     'bobAccessListUpdateSentMessage',
@@ -182,9 +182,7 @@ void main() async {
   );
 
   // ...only then Alice can send a message
-  final sentMessage = await aliceMediatorClient.sendMessage(
-    forwardMessage,
-  );
+  final sentMessage = await aliceMediatorClient.sendMessage(forwardMessage);
 
   prettyPrint('Encrypted and Signed Forward Message', object: sentMessage);
   prettyPrint('Bob is fetching messages...');
@@ -192,22 +190,19 @@ void main() async {
   final messages = await bobMediatorClient.fetchMessages();
 
   for (final message in messages) {
-    prettyPrint(
-      'Raw message received by Bob via Mediator',
-      object: message,
-    );
+    prettyPrint('Raw message received by Bob via Mediator', object: message);
 
     final originalPlainTextMessage =
         await DidcommMessage.unpackToPlainTextMessage(
-      message: message,
-      recipientDidManager: bobDidManager,
-      expectedMessageWrappingTypes: [
-        MessageWrappingType.anoncryptSignPlaintext,
-        MessageWrappingType.authcryptSignPlaintext,
-        MessageWrappingType.authcryptPlaintext,
-        MessageWrappingType.anoncryptAuthcryptPlaintext,
-      ],
-    );
+          message: message,
+          recipientDidManager: bobDidManager,
+          expectedMessageWrappingTypes: [
+            MessageWrappingType.anoncryptSignPlaintext,
+            MessageWrappingType.authcryptSignPlaintext,
+            MessageWrappingType.authcryptPlaintext,
+            MessageWrappingType.anoncryptAuthcryptPlaintext,
+          ],
+        );
 
     prettyPrint(
       'Unpacked Plain Text Message received by Bob via Mediator',

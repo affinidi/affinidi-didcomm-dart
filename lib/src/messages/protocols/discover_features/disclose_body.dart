@@ -12,9 +12,7 @@ class DiscloseBody {
   final List<Disclosure> disclosures;
 
   /// Constructs a [DiscloseBody] instance with the given [disclosures].
-  DiscloseBody({
-    required this.disclosures,
-  });
+  DiscloseBody({required this.disclosures});
 
   /// Creates a [DiscloseBody] from a JSON map.
   factory DiscloseBody.fromJson(Map<String, dynamic> json) =>

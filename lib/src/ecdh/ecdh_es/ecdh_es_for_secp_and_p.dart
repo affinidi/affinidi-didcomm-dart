@@ -53,8 +53,6 @@ class EcdhEsForSecpAndP extends EcdhEs {
   Future<Uint8List> getDecryptionSecret({
     required KeyPair recipientKeyPair,
   }) async {
-    return await recipientKeyPair.computeEcdhSecret(
-      publicKey.toBytes(),
-    );
+    return await recipientKeyPair.computeEcdhSecret(publicKey.toBytes());
   }
 }

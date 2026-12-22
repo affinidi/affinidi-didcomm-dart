@@ -32,9 +32,9 @@ class PingMessage extends PlainTextMessage {
     super.pleaseAcknowledge,
     super.attachments,
   }) : super(
-          type: messageType,
-          body: {'response_requested': responseRequested},
-        );
+         type: messageType,
+         body: {'response_requested': responseRequested},
+       );
 
   /// Creates a [PingMessage] from a JSON map.
   ///

@@ -6,5 +6,5 @@ class UnsupportedEncryptionAlgorithmError extends UnsupportedError {
   ///
   /// [encryptionAlgorithm]: The unsupported encryption algorithm.
   UnsupportedEncryptionAlgorithmError(EncryptionAlgorithm encryptionAlgorithm)
-      : super('$encryptionAlgorithm is not supported');
+    : super('$encryptionAlgorithm is not supported');
 }

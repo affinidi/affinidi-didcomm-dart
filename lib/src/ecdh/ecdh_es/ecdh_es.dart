@@ -31,9 +31,7 @@ abstract class EcdhEs implements Ecdh {
   ///
   /// [recipientKeyPair]: The recipient's key pair used for ECDH key agreement.
   /// Returns the shared secret as [Uint8List] for use in key unwrapping.
-  Future<Uint8List> getDecryptionSecret({
-    required KeyPair recipientKeyPair,
-  });
+  Future<Uint8List> getDecryptionSecret({required KeyPair recipientKeyPair});
 
   /// Encrypts [data] using the ECDH-ES shared secret.
   ///
@@ -92,7 +90,8 @@ abstract class EcdhEs implements Ecdh {
 
     final partyVLength = _int32BigEndianBytes(partyV.length);
 
-    final otherInfo = encLength +
+    final otherInfo =
+        encLength +
         encAscii +
         partyULength +
         partyU +

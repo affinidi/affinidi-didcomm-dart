@@ -52,10 +52,7 @@ Future<String> readDid(String didPath) async {
 ///
 /// [name]: The bytes to encode.
 /// [object]: The bytes to encode.
-void prettyPrint(
-  String name, {
-  Object? object,
-}) {
+void prettyPrint(String name, {Object? object}) {
   if (object == null) {
     print(name);
   } else if (object is String) {
@@ -73,8 +70,9 @@ void prettyPrint(
 String formatBytes(int bytes) {
   final units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
   final i = bytes == 0 ? 0 : (log(bytes) / log(1024)).floor();
-  final size =
-      (bytes / pow(1024, i)).toStringAsFixed(2).replaceFirst('.00', '');
+  final size = (bytes / pow(1024, i))
+      .toStringAsFixed(2)
+      .replaceFirst('.00', '');
 
   final unit = units[i];
   return '$size$unit';

@@ -38,9 +38,7 @@ class OutOfBandMessage extends PlainTextMessage {
     super.acknowledged,
     super.pleaseAcknowledge,
     super.attachments,
-  }) : super(
-          type: messageType,
-        );
+  }) : super(type: messageType);
 
   /// The maximum allowed length for the generated OOB URL.
   static const maxUrlCharactersLength = 2048;
@@ -63,18 +61,22 @@ class OutOfBandMessage extends PlainTextMessage {
       throw ArgumentError('Origin must be a valid absolute URL');
     }
     final jsonEncodedMessage = jsonEncode(toJson());
-    final base64EncodedMessage =
-        base64Url.encode(utf8.encode(jsonEncodedMessage));
+    final base64EncodedMessage = base64Url.encode(
+      utf8.encode(jsonEncodedMessage),
+    );
 
-    final url = uri.replace(queryParameters: {
-      ...uri.queryParameters,
-      OutOfBandMessage.oobQueryParam: base64EncodedMessage,
-    });
+    final url = uri.replace(
+      queryParameters: {
+        ...uri.queryParameters,
+        OutOfBandMessage.oobQueryParam: base64EncodedMessage,
+      },
+    );
 
     final urlLength = url.toString().length;
     if (urlLength > maxUrlCharactersLength) {
       throw FormatException(
-          'Resulting URL exceeds $maxUrlCharactersLength characters limit. Current length: $urlLength');
+        'Resulting URL exceeds $maxUrlCharactersLength characters limit. Current length: $urlLength',
+      );
     }
     return url;
   }
@@ -115,20 +117,13 @@ class OutOfBandMessage extends PlainTextMessage {
   /// [json]: The JSON map representing the Out-of-Band message.
   factory OutOfBandMessage.fromJson(Map<String, dynamic> json) {
     final message = _$OutOfBandMessageFromJson(json)
-      ..assignCustomHeaders(
-        json,
-        _$ownJsonProperties,
-      );
+      ..assignCustomHeaders(json, _$ownJsonProperties);
 
     return message;
   }
 
   /// Converts this [OutOfBandMessage] to a JSON map, including custom headers.
   @override
-  Map<String, dynamic> toJson() => withCustomHeaders(
-        {
-          ...super.toJson(),
-          ..._$OutOfBandMessageToJson(this),
-        },
-      );
+  Map<String, dynamic> toJson() =>
+      withCustomHeaders({...super.toJson(), ..._$OutOfBandMessageToJson(this)});
 }

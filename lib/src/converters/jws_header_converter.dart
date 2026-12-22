@@ -21,9 +21,7 @@ class JwsHeaderConverter implements JsonConverter<JwsHeader, String> {
     final bytes = base64UrlDecodeWithPadding(base64UrlInput);
     final jsonString = ascii.decode(bytes);
 
-    return JwsHeader.fromJson(
-      jsonDecode(jsonString) as Map<String, dynamic>,
-    );
+    return JwsHeader.fromJson(jsonDecode(jsonString) as Map<String, dynamic>);
   }
 
   /// Encodes a [JwsHeader] as a base64url-encoded JSON string.

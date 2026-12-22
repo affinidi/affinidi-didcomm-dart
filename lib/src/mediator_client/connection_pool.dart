@@ -43,10 +43,7 @@ class ConnectionPool {
     OnReconnectingCallback? onReconnecting,
     OnReconnectedCallback? onReconnected,
     Function? onError,
-    void Function({
-      int? closeCode,
-      String? closeReason,
-    })? onDone,
+    void Function({int? closeCode, String? closeReason})? onDone,
     bool? cancelOnError,
   }) {
     if (_subscriptions.containsKey(mediatorClient)) {
@@ -55,9 +52,7 @@ class ConnectionPool {
       );
     }
 
-    final connectionKey = _getConnectionKey(
-      mediatorClient: mediatorClient,
-    );
+    final connectionKey = _getConnectionKey(mediatorClient: mediatorClient);
 
     if (!_connections.containsKey(connectionKey)) {
       _connections[connectionKey] = Connection(
@@ -74,9 +69,9 @@ class ConnectionPool {
       onError: onError,
       onDone: onDone != null
           ? () => onDone(
-                closeCode: connection.channel?.closeCode,
-                closeReason: connection.channel?.closeReason,
-              )
+              closeCode: connection.channel?.closeCode,
+              closeReason: connection.channel?.closeReason,
+            )
           : null,
       cancelOnError: cancelOnError,
     );
@@ -89,16 +84,14 @@ class ConnectionPool {
   ///
   /// If the [MediatorClient] is the only client using the connection, the connection is stopped and removed from the pool.
   /// Otherwise, only the client's subscription is cancelled.
-  Future<void> disconnect({
-    required MediatorClient mediatorClient,
-  }) async {
-    final connectionKey = _getConnectionKey(
-      mediatorClient: mediatorClient,
-    );
+  Future<void> disconnect({required MediatorClient mediatorClient}) async {
+    final connectionKey = _getConnectionKey(mediatorClient: mediatorClient);
 
     final connectedClients = _subscriptions.keys
-        .where((client) =>
-            _getConnectionKey(mediatorClient: client) == connectionKey)
+        .where(
+          (client) =>
+              _getConnectionKey(mediatorClient: client) == connectionKey,
+        )
         .toList();
 
     if (connectedClients.length == 1) {
@@ -108,8 +101,6 @@ class ConnectionPool {
     await _subscriptions.remove(mediatorClient)?.cancel();
   }
 
-  String _getConnectionKey({
-    required MediatorClient mediatorClient,
-  }) =>
+  String _getConnectionKey({required MediatorClient mediatorClient}) =>
       '${mediatorClient.didKeyId}|${mediatorClient.mediatorDidDocument.id}';
 }

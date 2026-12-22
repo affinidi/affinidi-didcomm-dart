@@ -13,10 +13,7 @@ class Query {
   final String match;
 
   /// Constructs a [Query] instance.
-  Query({
-    required this.featureType,
-    required this.match,
-  });
+  Query({required this.featureType, required this.match});
 
   /// Creates a [Query] from a JSON map.
   factory Query.fromJson(Map<String, dynamic> json) => _$QueryFromJson(json);

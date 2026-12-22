@@ -32,20 +32,14 @@ class DiscloseMessage extends PlainTextMessage {
     super.acknowledged,
     super.pleaseAcknowledge,
     super.attachments,
-  }) : super(
-          type: messageType,
-          body: body.toJson(),
-        );
+  }) : super(type: messageType, body: body.toJson());
 
   /// Creates a [DiscloseMessage] from a JSON map.
   ///
   /// [json] is the JSON map representing the discover features disclose message.
   factory DiscloseMessage.fromJson(Map<String, dynamic> json) {
     final message = _$DiscloseMessageFromJson(json)
-      ..assignCustomHeaders(
-        json,
-        _$ownJsonProperties,
-      );
+      ..assignCustomHeaders(json, _$ownJsonProperties);
 
     return message;
   }
@@ -54,10 +48,6 @@ class DiscloseMessage extends PlainTextMessage {
   ///
   /// Returns a map containing all properties of the message, including any custom headers.
   @override
-  Map<String, dynamic> toJson() => withCustomHeaders(
-        {
-          ...super.toJson(),
-          ..._$DiscloseMessageToJson(this),
-        },
-      );
+  Map<String, dynamic> toJson() =>
+      withCustomHeaders({...super.toJson(), ..._$DiscloseMessageToJson(this)});
 }

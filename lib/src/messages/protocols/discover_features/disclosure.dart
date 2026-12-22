@@ -18,11 +18,7 @@ class Disclosure {
   final List<String>? roles;
 
   /// Constructs a [Disclosure] instance.
-  Disclosure({
-    required this.id,
-    required this.featureType,
-    this.roles,
-  });
+  Disclosure({required this.id, required this.featureType, this.roles});
 
   /// Creates a [Disclosure] from a JSON map.
   factory Disclosure.fromJson(Map<String, dynamic> json) =>

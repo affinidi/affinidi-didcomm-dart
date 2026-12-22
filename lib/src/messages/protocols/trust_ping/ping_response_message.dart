@@ -34,9 +34,7 @@ class PingResponseMessage extends PlainTextMessage {
     super.acknowledged,
     super.pleaseAcknowledge,
     super.attachments,
-  }) : super(
-          type: messageType,
-        );
+  }) : super(type: messageType);
 
   /// Creates a [PingResponseMessage] from a JSON map.
   ///
@@ -51,7 +49,7 @@ class PingResponseMessage extends PlainTextMessage {
   /// Converts this [PingResponseMessage] to a JSON map, including custom headers.
   @override
   Map<String, dynamic> toJson() => withCustomHeaders({
-        ...super.toJson(),
-        ..._$PingResponseMessageToJson(this),
-      });
+    ...super.toJson(),
+    ..._$PingResponseMessageToJson(this),
+  });
 }

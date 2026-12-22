@@ -12,24 +12,17 @@ extension ServiceEndpointValueExtension on ServiceEndpointValue {
   List<MapEndpoint> getUnifiedServiceEndpoints() {
     if (this is StringEndpoint) {
       return [
-        MapEndpoint({
-          'uri': (this as StringEndpoint).url,
-        })
+        MapEndpoint({'uri': (this as StringEndpoint).url}),
       ];
     }
 
     if (this is MapEndpoint) {
-      return [
-        this as MapEndpoint,
-      ];
+      return [this as MapEndpoint];
     }
 
     if (this is SetEndpoint) {
-      return (this as SetEndpoint)
-          .endpoints
-          .expand(
-            (endpointValue) => endpointValue.getUnifiedServiceEndpoints(),
-          )
+      return (this as SetEndpoint).endpoints
+          .expand((endpointValue) => endpointValue.getUnifiedServiceEndpoints())
           .toList();
     }
 

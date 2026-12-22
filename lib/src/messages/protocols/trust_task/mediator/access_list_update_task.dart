@@ -31,16 +31,16 @@ class AccessListUpdateTask extends TrustTaskDocument {
     super.id,
     super.issuedAt,
   }) : super(
-          type: taskType,
-          recipient: mediatorDid,
-          payload: {
-            'did': mediatorDidHash(targetDid ?? issuer),
-            if (clear) 'clear': true,
-            if (add.isNotEmpty) 'add': add.map(mediatorDidHash).toList(),
-            if (remove.isNotEmpty)
-              'remove': remove.map(mediatorDidHash).toList(),
-          },
-        ) {
+         type: taskType,
+         recipient: mediatorDid,
+         payload: {
+           'did': mediatorDidHash(targetDid ?? issuer),
+           if (clear) 'clear': true,
+           if (add.isNotEmpty) 'add': add.map(mediatorDidHash).toList(),
+           if (remove.isNotEmpty)
+             'remove': remove.map(mediatorDidHash).toList(),
+         },
+       ) {
     if (!clear && add.isEmpty && remove.isEmpty) {
       throw ArgumentError('Set clear, add or remove to update the access list');
     }

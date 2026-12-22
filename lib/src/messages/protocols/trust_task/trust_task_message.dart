@@ -39,11 +39,11 @@ class TrustTaskMessage extends PlainTextMessage {
     super.acknowledged,
     super.attachments,
   }) : super(
-          type: messageType,
-          from: document.issuer,
-          to: [document.recipient],
-          body: document.toJson(),
-        );
+         type: messageType,
+         from: document.issuer,
+         to: [document.recipient],
+         body: document.toJson(),
+       );
 
   /// Creates a [TrustTaskMessage] from a JSON map, e.g. a response a mediator
   /// stored in the inbox.

@@ -32,30 +32,22 @@ class ProblemReportMessage extends PlainTextMessage {
     super.pleaseAcknowledge,
     super.attachments,
     required ProblemReportBody body,
-  }) : super(
-          type: messageType,
-          body: body.toJson(),
-        );
+  }) : super(type: messageType, body: body.toJson());
 
   /// Creates a [ProblemReportMessage] from a JSON map.
   ///
   /// [json] is the JSON map representing the problem report message.
   factory ProblemReportMessage.fromJson(Map<String, dynamic> json) {
     final message = _$ProblemReportMessageFromJson(json)
-      ..assignCustomHeaders(
-        json,
-        _$ownJsonProperties,
-      );
+      ..assignCustomHeaders(json, _$ownJsonProperties);
 
     return message;
   }
 
   /// Converts this [ProblemReportMessage] to a JSON map, including custom headers.
   @override
-  Map<String, dynamic> toJson() => withCustomHeaders(
-        {
-          ...super.toJson(),
-          ..._$ProblemReportMessageToJson(this),
-        },
-      );
+  Map<String, dynamic> toJson() => withCustomHeaders({
+    ...super.toJson(),
+    ..._$ProblemReportMessageToJson(this),
+  });
 }

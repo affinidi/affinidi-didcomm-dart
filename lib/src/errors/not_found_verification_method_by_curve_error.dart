@@ -6,5 +6,5 @@ class NotFoundVerificationMethodByCurveError extends StateError {
   ///
   /// [curve]: The curve type for which no verification method was found.
   NotFoundVerificationMethodByCurveError(CurveType curve)
-      : super('Recipient does not have any JWK with matching curve: $curve');
+    : super('Recipient does not have any JWK with matching curve: $curve');
 }
