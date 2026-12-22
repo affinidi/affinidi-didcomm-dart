@@ -5,7 +5,7 @@ on:
       - main
 jobs:
   dart-pipeline:
-    uses: affinidi/pipeline-dart/.github/workflows/release.yaml@main
+    uses: affinidi/pipeline-dart/.github/workflows/release.yaml@aed9d2c1bb01fb3c6b159f8769aed88db8169fb1 # main, 2026-12-16
     # Only what the security scan needs. The release bot credentials are secrets
     # of the `main` environment, which the pipeline's build job reads itself.
     secrets:
