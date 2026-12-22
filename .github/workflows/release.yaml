@@ -6,7 +6,12 @@ on:
 jobs:
   dart-pipeline:
     uses: affinidi/pipeline-dart/.github/workflows/release.yaml@main
-    secrets: inherit
+    # Only what the security scan needs. The release bot credentials are secrets
+    # of the `main` environment, which the pipeline's build job reads itself.
+    secrets:
+      SNYK_SCANNER_TOKEN: ${{ secrets.SNYK_SCANNER_TOKEN }}
+      SNYK_SCANNER_REGION: ${{ secrets.SNYK_SCANNER_REGION }}
+      SNYK_GLOBAL_POLICY: ${{ secrets.SNYK_GLOBAL_POLICY }}
     with:
       # ssi 4.x needs Dart >= 3.10; the pipeline's default Flutter 3.32.4 ships Dart 3.8.
       flutter-version: '3.41.2'
