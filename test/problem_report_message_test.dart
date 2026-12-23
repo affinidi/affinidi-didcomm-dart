@@ -28,8 +28,9 @@ void main() {
       expect(deserialized.acknowledged, originalMessage.acknowledged);
 
       // Reconstruct ProblemReportBody from deserialized.body
-      final body =
-          ProblemReportBody.fromJson(deserialized.body as Map<String, dynamic>);
+      final body = ProblemReportBody.fromJson(
+        deserialized.body as Map<String, dynamic>,
+      );
 
       expect(body.code.sorter, SorterType.error);
       expect(body.code.scope.scope, ScopeType.protocol);

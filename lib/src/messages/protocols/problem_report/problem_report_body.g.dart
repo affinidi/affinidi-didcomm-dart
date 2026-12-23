@@ -10,8 +10,9 @@ ProblemReportBody _$ProblemReportBodyFromJson(Map<String, dynamic> json) =>
     ProblemReportBody(
       code: const ProblemCodeConverter().fromJson(json['code'] as String),
       comment: json['comment'] as String?,
-      arguments:
-          (json['args'] as List<dynamic>?)?.map((e) => e as String).toList(),
+      arguments: (json['args'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       escalateTo: json['escalate_to'] as String?,
     );
 

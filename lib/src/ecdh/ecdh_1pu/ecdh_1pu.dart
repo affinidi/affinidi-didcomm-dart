@@ -59,9 +59,7 @@ abstract class Ecdh1Pu implements Ecdh {
       );
     }
 
-    final secrets = await getEncryptionSecrets(
-      senderKeyPair: senderKeyPair,
-    );
+    final secrets = await getEncryptionSecrets(senderKeyPair: senderKeyPair);
 
     final sharedSecret = _generateSharedSecret(secrets.ze, secrets.zs);
     final kw = _getKeyWrappingEncrypter(sharedSecret);
@@ -121,7 +119,8 @@ abstract class Ecdh1Pu implements Ecdh {
     final partyV = base64UrlDecodeWithPadding(jweHeader.agreementPartyVInfo!);
     final partyVLength = _int32BigEndianBytes(partyV.length);
 
-    final otherInfo = encLength +
+    final otherInfo =
+        encLength +
         encAscii +
         partyULength +
         partyU +

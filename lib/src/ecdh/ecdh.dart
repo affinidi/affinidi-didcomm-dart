@@ -51,10 +51,7 @@ abstract class Ecdh {
       throw UnsupportedCurveError(curveType);
     }
 
-    return ecdh.encryptData(
-      senderKeyPair: senderKeyPair,
-      data: data,
-    );
+    return ecdh.encryptData(senderKeyPair: senderKeyPair, data: data);
   }
 
   /// Decrypts [data] using the provided key material and JWE header.
@@ -104,9 +101,7 @@ abstract class Ecdh {
 
     return await ecdh.decryptData(
       data: self.encryptedKey,
-      recipientKeyPair: await recipientDidManager.getKeyPair(
-        recipientKeyId,
-      ),
+      recipientKeyPair: await recipientDidManager.getKeyPair(recipientKeyId),
     );
   }
 

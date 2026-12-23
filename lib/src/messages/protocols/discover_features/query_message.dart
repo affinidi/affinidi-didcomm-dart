@@ -32,20 +32,14 @@ class QueryMessage extends PlainTextMessage {
     super.acknowledged,
     super.pleaseAcknowledge,
     super.attachments,
-  }) : super(
-          type: messageType,
-          body: body.toJson(),
-        );
+  }) : super(type: messageType, body: body.toJson());
 
   /// Creates a [QueryMessage] from a JSON map.
   ///
   /// [json] is the JSON map representing the discover features query message.
   factory QueryMessage.fromJson(Map<String, dynamic> json) {
     final message = _$QueryMessageFromJson(json)
-      ..assignCustomHeaders(
-        json,
-        _$ownJsonProperties,
-      );
+      ..assignCustomHeaders(json, _$ownJsonProperties);
 
     return message;
   }
@@ -54,10 +48,6 @@ class QueryMessage extends PlainTextMessage {
   ///
   /// Returns a map containing all properties of the message, including any custom headers.
   @override
-  Map<String, dynamic> toJson() => withCustomHeaders(
-        {
-          ...super.toJson(),
-          ..._$QueryMessageToJson(this),
-        },
-      );
+  Map<String, dynamic> toJson() =>
+      withCustomHeaders({...super.toJson(), ..._$QueryMessageToJson(this)});
 }

@@ -35,22 +35,16 @@ void main() async {
 
   await aliceKeyStore.set(
     aliceKeyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: alicePrivateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: alicePrivateKeyBytes),
   );
 
   await aliceDidManager.addVerificationMethod(aliceKeyId);
   final aliceDidDocument = await aliceDidManager.getDidDocument();
 
-  prettyPrint(
-    'Alice DID',
-    object: aliceDidDocument.id,
-  );
+  prettyPrint('Alice DID', object: aliceDidDocument.id);
 
   final aliceSigner = await aliceDidManager.getSigner(
-    aliceDidDocument.assertionMethod.first.id,
+    aliceDidDocument.authentication.first.id,
   );
 
   final bobKeyId = 'bob-key-1';
@@ -58,25 +52,17 @@ void main() async {
 
   await bobKeyStore.set(
     bobKeyId,
-    StoredKey(
-      keyType: KeyType.p256,
-      privateKeyBytes: bobPrivateKeyBytes,
-    ),
+    StoredKey(keyType: KeyType.p256, privateKeyBytes: bobPrivateKeyBytes),
   );
 
   await bobDidManager.addVerificationMethod(bobKeyId);
   final bobDidDocument = await bobDidManager.getDidDocument();
 
   // Serialized bobDidDocument needs to shared with sender
-  prettyPrint(
-    'Bob DID Document',
-    object: bobDidDocument,
-  );
+  prettyPrint('Bob DID Document', object: bobDidDocument);
 
-  final bobMediatorDocument =
-      await UniversalDIDResolver.defaultResolver.resolveDid(
-    await readDid(mediatorDidPath),
-  );
+  final bobMediatorDocument = await UniversalDIDResolver.defaultResolver
+      .resolveDid(await readDid(mediatorDidPath));
 
   final alicePlainTextMassage = PlainTextMessage(
     id: const Uuid().v4(),
@@ -88,20 +74,17 @@ void main() async {
 
   alicePlainTextMassage['custom-header'] = 'custom-value';
 
-  prettyPrint(
-    'Plain Text Message for Bob',
-    object: alicePlainTextMassage,
-  );
+  prettyPrint('Plain Text Message for Bob', object: alicePlainTextMassage);
 
   final aliceSignedAndEncryptedMessage =
       await DidcommMessage.packIntoSignedAndEncryptedMessages(
-    alicePlainTextMassage,
-    keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
-    recipientDidDocuments: [bobDidDocument],
-    keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
-    encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
-    signer: aliceSigner,
-  );
+        alicePlainTextMassage,
+        keyType: [bobDidDocument].getCommonKeyTypesInKeyAgreements().first,
+        recipientDidDocuments: [bobDidDocument],
+        keyWrappingAlgorithm: KeyWrappingAlgorithm.ecdhEs,
+        encryptionAlgorithm: EncryptionAlgorithm.a256cbc,
+        signer: aliceSigner,
+      );
 
   prettyPrint(
     'Encrypted and Signed Message by Alice',
@@ -155,20 +138,11 @@ void main() async {
       mediatorDidDocument: bobMediatorDocument,
       didManager: bobDidManager,
     ),
-    onReconnecting: ({
-      closeCode,
-      closeReason,
-    }) =>
-        prettyPrint(
+    onReconnecting: ({closeCode, closeReason}) => prettyPrint(
       'Bob Mediator Client reconnecting',
-      object: {
-        'closeCode': closeCode,
-        'closeReason': closeReason,
-      },
+      object: {'closeCode': closeCode, 'closeReason': closeReason},
     ),
-    onReconnected: () => prettyPrint(
-      'Bob Mediator Client reconnected',
-    ),
+    onReconnected: () => prettyPrint('Bob Mediator Client reconnected'),
     webSocketOptions: const WebSocketOptions(
       statusRequestMessageOptions: StatusRequestMessageOptions(
         shouldSend: true,
@@ -201,15 +175,15 @@ void main() async {
     (message) async {
       final unpackedMessageByBob =
           await DidcommMessage.unpackToPlainTextMessage(
-        message: message,
-        recipientDidManager: bobDidManager,
-        expectedMessageWrappingTypes: [
-          MessageWrappingType.anoncryptSignPlaintext,
-          MessageWrappingType.authcryptSignPlaintext,
-          MessageWrappingType.authcryptPlaintext,
-          MessageWrappingType.anoncryptAuthcryptPlaintext,
-        ],
-      );
+            message: message,
+            recipientDidManager: bobDidManager,
+            expectedMessageWrappingTypes: [
+              MessageWrappingType.anoncryptSignPlaintext,
+              MessageWrappingType.authcryptSignPlaintext,
+              MessageWrappingType.authcryptPlaintext,
+              MessageWrappingType.anoncryptAuthcryptPlaintext,
+            ],
+          );
 
       prettyPrint(
         'Unpacked Plain Text Message received by Bob via Mediator',
@@ -225,7 +199,5 @@ void main() async {
 
   await ConnectionPool.instance.startConnections();
 
-  await aliceMediatorClient.sendMessage(
-    forwardMessage,
-  );
+  await aliceMediatorClient.sendMessage(forwardMessage);
 }

@@ -46,8 +46,6 @@ class EcdhEsForX extends EcdhEs {
   Future<Uint8List> getDecryptionSecret({
     required KeyPair recipientKeyPair,
   }) async {
-    return await recipientKeyPair.computeEcdhSecret(
-      publicKeyBytes,
-    );
+    return await recipientKeyPair.computeEcdhSecret(publicKeyBytes);
   }
 }

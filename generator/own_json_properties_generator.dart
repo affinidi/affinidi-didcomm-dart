@@ -39,21 +39,24 @@ class OwnJsonPropertiesGenerator
     final fields = _getAllFieldsIncludingFromParent(classElement)
         .where((field) => !field.isStatic && !field.isSynthetic)
         .map((field) {
-      final jsonKey = field.metadata.firstWhereOrNull(
-        (meta) => meta.element2?.displayName == 'JsonKey',
-      );
+          final jsonKey = field.metadata.firstWhereOrNull(
+            (meta) => meta.element2?.displayName == 'JsonKey',
+          );
 
-      if (jsonKey != null) {
-        final name =
-            jsonKey.computeConstantValue()?.getField('name')?.toStringValue();
+          if (jsonKey != null) {
+            final name = jsonKey
+                .computeConstantValue()
+                ?.getField('name')
+                ?.toStringValue();
 
-        if (name != null) {
-          return "'$name'";
-        }
-      }
+            if (name != null) {
+              return "'$name'";
+            }
+          }
 
-      return "'${field.name}'";
-    }).join(', ');
+          return "'${field.name}'";
+        })
+        .join(', ');
 
     return '''
   const _\$ownJsonProperties = [$fields];

@@ -48,9 +48,7 @@ class Ecdh1PuForX extends Ecdh1Pu {
 
     final ze = x25519.X25519(privateKeyBytes1!.sublist(0, 32), publicKeyBytes1);
 
-    final zs = await senderKeyPair.computeEcdhSecret(
-      publicKeyBytes2,
-    );
+    final zs = await senderKeyPair.computeEcdhSecret(publicKeyBytes2);
 
     return (ze: ze, zs: zs);
   }
@@ -63,13 +61,9 @@ class Ecdh1PuForX extends Ecdh1Pu {
   Future<({Uint8List ze, Uint8List zs})> getDecryptionSecrets({
     required KeyPair recipientKeyPair,
   }) async {
-    final ze = await recipientKeyPair.computeEcdhSecret(
-      publicKeyBytes1,
-    );
+    final ze = await recipientKeyPair.computeEcdhSecret(publicKeyBytes1);
 
-    final zs = await recipientKeyPair.computeEcdhSecret(
-      publicKeyBytes2,
-    );
+    final zs = await recipientKeyPair.computeEcdhSecret(publicKeyBytes2);
 
     return (ze: ze, zs: zs);
   }

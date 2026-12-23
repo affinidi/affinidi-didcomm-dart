@@ -25,9 +25,7 @@ class DidcommServiceEndpoint {
   /// This factory constructor parses the provided [mapEndpoint] and initializes the corresponding
   /// fields of the [DidcommServiceEndpoint] object. It is typically used when deserializing
   /// endpoint data received in a map format, such as from JSON.
-  factory DidcommServiceEndpoint.fromMapEndpoint(
-    MapEndpoint mapEndpoint,
-  ) {
+  factory DidcommServiceEndpoint.fromMapEndpoint(MapEndpoint mapEndpoint) {
     final data = mapEndpoint.data;
 
     return DidcommServiceEndpoint(

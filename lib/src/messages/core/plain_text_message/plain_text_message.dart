@@ -121,9 +121,7 @@ class PlainTextMessage extends DidcommMessage {
       messageWrappingType: messageWrappingType,
     );
 
-    _validateToHeader(
-      recipientsFromEncryptedMessage: message.recipients,
-    );
+    _validateToHeader(recipientsFromEncryptedMessage: message.recipients);
   }
 
   /// Validates addressing consistency between this PlainTextMessage and a [SignedMessage].
@@ -141,9 +139,7 @@ class PlainTextMessage extends DidcommMessage {
     );
   }
 
-  void _validateToHeader({
-    List<Recipient>? recipientsFromEncryptedMessage,
-  }) {
+  void _validateToHeader({List<Recipient>? recipientsFromEncryptedMessage}) {
     final recipientKeyIds = recipientsFromEncryptedMessage?.map(
       (recipient) => getDidFromId(recipient.header.keyId),
     );
@@ -156,10 +152,7 @@ class PlainTextMessage extends DidcommMessage {
         );
       }
 
-      final areEqual = _unorderedEquality.equals(
-        recipientKeyIds,
-        to,
-      );
+      final areEqual = _unorderedEquality.equals(recipientKeyIds, to);
 
       if (!areEqual) {
         throw ArgumentError(
@@ -176,9 +169,7 @@ class PlainTextMessage extends DidcommMessage {
     List<Signature>? signatures,
   }) {
     final signerDids = signatures
-        ?.map(
-          (signature) => getDidFromId(signature.header.keyId),
-        )
+        ?.map((signature) => getDidFromId(signature.header.keyId))
         .toList();
 
     if (signerDids != null && !signerDids.contains(from)) {

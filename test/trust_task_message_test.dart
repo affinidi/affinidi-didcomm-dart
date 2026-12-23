@@ -36,11 +36,11 @@ void main() {
 
     test('defaults to a unique urn:uuid id', () {
       TrustTaskDocument create() => TrustTaskDocument(
-            type: taskType,
-            issuer: issuer,
-            recipient: recipient,
-            payload: payload,
-          );
+        type: taskType,
+        issuer: issuer,
+        recipient: recipient,
+        payload: payload,
+      );
 
       final first = create();
       final second = create();
@@ -128,10 +128,7 @@ void main() {
 
       cases.forEach((name, json) {
         test(name, () {
-          expect(
-            () => TrustTaskDocument.fromJson(json),
-            throwsFormatException,
-          );
+          expect(() => TrustTaskDocument.fromJson(json), throwsFormatException);
         });
       });
     });
@@ -223,7 +220,10 @@ void main() {
         pleaseAcknowledge: ['msg-0'],
         acknowledged: ['msg-00'],
         attachments: [
-          Attachment(id: 'att-1', data: AttachmentData(json: '{}')),
+          Attachment(
+            id: 'att-1',
+            data: AttachmentData(json: '{}'),
+          ),
         ],
       );
 
@@ -244,8 +244,10 @@ void main() {
 
       cases.forEach((name, to) {
         test(name, () {
-          final json =
-              TrustTaskMessage(id: 'msg-1', document: document).toJson();
+          final json = TrustTaskMessage(
+            id: 'msg-1',
+            document: document,
+          ).toJson();
           if (to == null) {
             json.remove('to');
           } else {

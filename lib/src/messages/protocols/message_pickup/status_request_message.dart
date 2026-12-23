@@ -33,10 +33,7 @@ class StatusRequestMessage extends MessagePickupMessage {
     required super.from,
     super.expiresTime,
     super.returnRoute,
-  }) : super(
-          type: messageType,
-          body: {'recipient_did': recipientDid},
-        );
+  }) : super(type: messageType, body: {'recipient_did': recipientDid});
 
   /// Creates a [StatusRequestMessage] from a JSON map.
   ///

@@ -42,6 +42,7 @@ The DIDComm for Dart package provides the tools and libraries to enable your app
     - [Disclose Message](#disclose-message)
     - [Constructing Query and Disclose Messages in Dart](#constructing-query-and-disclose-messages-in-dart)
   - [Ed25519/X25519 Key Derivation](#ed25519x25519-key-derivation)
+  - [Migrating from 2.x to 3.0.0](#migrating-from-2x-to-300)
   - [Support & feedback](#support--feedback)
     - [Reporting technical issues](#reporting-technical-issues)
   - [Contributing](#contributing)
@@ -175,7 +176,7 @@ For more details, see the [DIDComm Messaging specification](https://identity.fou
 
 ## Requirements
 
-- Dart SDK version ^3.6.0
+- Dart SDK version ^3.10.0
 
 ## Installation
 
@@ -266,7 +267,7 @@ Signing a message is optional in DIDComm. It is required when you need to provid
 
 ```dart
 final aliceSigner = await aliceDidManager.getSigner(
-  aliceDidDocument.assertionMethod.first.id,
+  aliceDidDocument.authentication.first.id,
 );
 
 final signedMessage = await SignedMessage.pack(
@@ -853,6 +854,95 @@ final discloseMessage = DiscloseMessage(
 If you select an Ed25519 key (Edwards curve) for your DID or wallet for key agreement purposes, the [Dart SSI package](https://pub.dev/packages/ssi) automatically derives an X25519 key from the Ed25519 key.
 
 Read more about [Ed25519/X25519 Key Derivation](https://pub.dev/packages/ssi#ed25519x25519-key-derivation) from the Dart SSI project.
+
+## Migrating from 2.x to 3.0.0
+
+DIDComm 3.0.0 moves from [ssi](https://pub.dev/packages/ssi) 3.x to ssi 4.6.0 or later. Types from ssi, such as `DidManager`, `DidSigner`, `DidDocument` and `KeyPair`, are part of this package's public API, so your app must upgrade both packages together.
+
+### 1. Update your dependencies
+
+DIDComm 3.0.0 requires Dart 3.10 or later, because ssi 4.x does.
+
+```yaml
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  didcomm: ^3.0.0
+  ssi: ^4.6.0
+```
+
+If your app depends on `elliptic` directly, move it to `^0.4.0`, which ssi 4.6.0 requires. Then run:
+
+```bash
+dart pub upgrade didcomm ssi
+```
+
+### 2. Sign messages with an authentication key
+
+DIDComm v2 requires the key that signs a message to be an `authentication` key of the sender's DID. DIDComm 2.x accepted any key in the sender's DID document. DIDComm 3.0.0 rejects a signed message whose signing key is listed only under another relationship, such as `assertionMethod` or `keyAgreement`.
+
+Get the signer, and the expected signers, from `authentication`:
+
+```dart
+// Before
+final aliceSigner = await aliceDidManager.getSigner(
+  aliceDidDocument.assertionMethod.first.id,
+);
+
+// After
+final aliceSigner = await aliceDidManager.getSigner(
+  aliceDidDocument.authentication.first.id,
+);
+```
+
+```dart
+// Before
+expectedSigners: [aliceDidDocument.assertionMethod.first.didKeyId],
+
+// After
+expectedSigners: [aliceDidDocument.authentication.first.didKeyId],
+```
+
+`DidManager` and `did:key` list signing keys under both `authentication` and `assertionMethod` by default, so DIDs created with the defaults keep working. If your DID document lists a signing key only under `assertionMethod`, add it to `authentication`. Otherwise, recipients on DIDComm 3.0.0 reject your signed messages, even if you still run DIDComm 2.x.
+
+### 3. Handle exceptions from signature checks
+
+`SignedMessage.areSignaturesValid()` now throws an `SsiException` with code `invalidDidDocument` when a signing key is not an `authentication` key of the signer's DID. `SignedMessage.unpack()` and `DidcommMessage.unpackToPlainTextMessage()` throw the same exception.
+
+`areSignaturesValid()` returns `false` only when a signature does not verify against its key. It throws when it cannot use a key at all: the signer's DID does not resolve, the key is not in the DID document, the key is not an `authentication` key, or the algorithm does not match the key type. If you call it in an `if`, also catch the exception and reject the message:
+
+```dart
+bool isValid;
+try {
+  isValid = await signedMessage.areSignaturesValid();
+} on SsiException {
+  isValid = false;
+}
+
+if (!isValid) {
+  // Reject the message.
+}
+```
+
+### 4. Apply the ssi 4.x changes that reach your code
+
+The following ssi changes affect apps that use DIDComm. See the [ssi changelog](https://pub.dev/packages/ssi/changelog) for the full list.
+
+- **New `mldsa44` enum values.** `KeyType.mldsa44` and `SignatureScheme.mldsa44` are new. Add a case for them to every exhaustive `switch` over `KeyType` or `SignatureScheme`, or the code no longer compiles.
+- **`did:peer` defaults to `did:peer:2`.** ssi 3.x created a `did:peer:0` DID when a `DidPeerManager` had one key and no service endpoint. ssi 4.x creates a `did:peer:2` DID unless you ask for `did:peer:0`, so the same key now gives a different DID. Mediator access lists, stored contacts and anything else that holds the old DID no longer match it. To keep the `did:peer:0` DID, create the manager with `preferredNumalgo`:
+
+  ```dart
+  final didManager = DidPeerManager(
+    store: InMemoryDidStore(),
+    wallet: wallet,
+    preferredNumalgo: DidPeerType.peer0,
+  );
+  ```
+
+  A `did:peer:0` manager accepts one wallet key and no service endpoints, and throws an `SsiException` otherwise.
+- **`did:web` resolves only from public HTTPS hosts.** ssi refuses `http` URLs, `localhost`, private network addresses and URLs with user info, and follows at most 3 redirects. It ignores proxy settings such as `HTTPS_PROXY`. DIDComm resolves DIDs with the default ssi resolver, for example to check signatures, to find an authcrypt sender's key, and in `MediatorClient.fromMediatorDidDocumentUri`. A `did:web` DID that is hosted on a local or private host, such as a mediator in a local test setup, no longer resolves.
+- **DID URLs with a query are refused.** A signing key ID or signer DID that contains `?`, such as `did:example:123?versionId=1#key-1`, fails signature checks with an `SsiException`.
 
 ## Support & feedback
 

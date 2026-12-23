@@ -38,10 +38,7 @@ class ForwardMessage extends PlainTextMessage {
     super.parentThreadId,
     super.acknowledged,
     super.pleaseAcknowledge,
-  }) : super(
-          type: messageType,
-          body: {'next': next},
-        );
+  }) : super(type: messageType, body: {'next': next});
 
   /// Creates a [ForwardMessage] from a JSON map.
   ///

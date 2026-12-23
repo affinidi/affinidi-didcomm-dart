@@ -18,9 +18,7 @@ void main() async {
     'b2883c25545589203b66fc5e6f5a04878cc1078311be19525b10d87897fe3ddf',
   );
 
-  final bobWallet = Bip32Ed25519Wallet.fromSeed(
-    Uint8List.fromList(bobSeed),
-  );
+  final bobWallet = Bip32Ed25519Wallet.fromSeed(Uint8List.fromList(bobSeed));
 
   final aliceKeyId = "m/44'/60'/0'/0'/0'";
   final aliceDidManager = DidKeyManager(
@@ -28,16 +26,13 @@ void main() async {
     store: InMemoryDidStore(),
   );
 
-  await aliceWallet.generateKey(
-    keyId: aliceKeyId,
-    keyType: KeyType.ed25519,
-  );
+  await aliceWallet.generateKey(keyId: aliceKeyId, keyType: KeyType.ed25519);
 
   await aliceDidManager.addVerificationMethod(aliceKeyId);
   final aliceDidDocument = await aliceDidManager.getDidDocument();
 
   final aliceSigner = await aliceDidManager.getSigner(
-    aliceDidDocument.assertionMethod.first.id,
+    aliceDidDocument.authentication.first.id,
   );
 
   final bobKeyId = "m/44'/60'/0'/0'/0'";
@@ -46,10 +41,7 @@ void main() async {
     store: InMemoryDidStore(),
   );
 
-  await bobWallet.generateKey(
-    keyId: bobKeyId,
-    keyType: KeyType.ed25519,
-  );
+  await bobWallet.generateKey(keyId: bobKeyId, keyType: KeyType.ed25519);
 
   await bobDidManager.addVerificationMethod(bobKeyId);
   final bobDidDocument = await bobDidManager.getDidDocument();
@@ -64,20 +56,14 @@ void main() async {
 
   alicePlainTextMassage['custom-header'] = 'custom-value';
 
-  prettyPrint(
-    'Plain Text Message for Bob',
-    object: alicePlainTextMassage,
-  );
+  prettyPrint('Plain Text Message for Bob', object: alicePlainTextMassage);
 
   final aliceSignedMessage = await SignedMessage.pack(
     alicePlainTextMassage,
     signer: aliceSigner,
   );
 
-  prettyPrint(
-    'Signed Message by Alice',
-    object: aliceSignedMessage,
-  );
+  prettyPrint('Signed Message by Alice', object: aliceSignedMessage);
 
   // find keys whose curve is common in other DID Documents
   final aliceMatchedKeyIds = aliceDidDocument.matchKeysInKeyAgreement(
@@ -93,22 +79,15 @@ void main() async {
     recipientDidDocuments: [bobDidDocument],
   );
 
-  prettyPrint(
-    'Encrypted Message by Alice',
-    object: aliceEncryptedMessage,
-  );
+  prettyPrint('Encrypted Message by Alice', object: aliceEncryptedMessage);
 
   final sentMessageByAlice = jsonEncode(aliceEncryptedMessage);
 
   final unpackedMessageByBob = await DidcommMessage.unpackToPlainTextMessage(
     message: jsonDecode(sentMessageByAlice) as Map<String, dynamic>,
     recipientDidManager: bobDidManager,
-    expectedMessageWrappingTypes: [
-      MessageWrappingType.authcryptSignPlaintext,
-    ],
-    expectedSigners: [
-      aliceDidDocument.assertionMethod.first.id,
-    ],
+    expectedMessageWrappingTypes: [MessageWrappingType.authcryptSignPlaintext],
+    expectedSigners: [aliceDidDocument.authentication.first.id],
   );
 
   prettyPrint(

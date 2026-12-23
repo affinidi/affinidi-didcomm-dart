@@ -4,7 +4,7 @@ version: 2.5.0
 repository: https://github.com/affinidi/affinidi-didcomm-dart
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.10.0
 
 platforms:
   web:
@@ -20,10 +20,10 @@ dependencies:
   crypto: ^3.0.6
   crypto_keys_plus: ^0.5.0
   dio: ^5.9.0
-  elliptic: ^0.3.11
+  elliptic: ^0.4.0
   json_annotation: ^4.9.0
   pointycastle: ^4.0.0
-  ssi: ^3.9.4
+  ssi: ^4.6.0
   synchronized: ^3.3.0+3
   uuid: ^4.5.1
   web_socket_channel: ^3.0.3
@@ -36,8 +36,23 @@ dev_dependencies:
   dart_flutter_team_lints: ^3.2.1
   json_serializable: ^6.9.5
   lints: ^5.0.0
-  melos: ^6.3.2
+  melos: ^8.7.0
   parameterized_test: ^2.0.1
   path: ^1.9.1
   source_gen: ^2.0.0
   test: ^1.24.0
+
+melos:
+  name: didcomm
+  useRootAsPackage: true
+  scripts:
+    test:
+      name: test
+      description: "test with coverage"
+      run: dart run coverage:test_with_coverage -- --concurrency=1
+  command:
+    version:
+      changelogCommitBodies:
+        include: true
+        onlyBreaking: false
+      workspaceChangelog: false

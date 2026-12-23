@@ -1,6 +1,9 @@
 name: check
 on:
   pull_request:
+# The check only reads the code; don't depend on the repo's default token scope.
+permissions:
+  contents: read
 env:
   TEST_TRUST_TASK_MEDIATOR_DID: ${{ vars.TEST_TRUST_TASK_MEDIATOR_DID }}
   TEST_ALICE_PRIVATE_KEY_PEM: ${{ vars.TEST_ALICE_PRIVATE_KEY_PEM }}
@@ -16,14 +19,14 @@ jobs:
         options: --env KMS=true
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # Note: This workflow uses the latest stable version of the Dart SDK.
       # You can specify other versions if desired, see documentation here:
       # https://github.com/dart-lang/setup-dart/blob/main/README.md
-      - uses: dart-lang/setup-dart@v1.7.1
+      - uses: dart-lang/setup-dart@e51d8e571e22473a2ddebf0ef8a2123f0ab2c02c # v1.7.1
         with:
-          sdk: 3.6.0
-      - uses: bluefireteam/melos-action@v3
+          sdk: 3.10.0
+      - uses: bluefireteam/melos-action@97234e288bb35920b8bf031e34f3abd345634ec2 # v3.11.1
       - run: melos format --output=none --set-exit-if-changed .
       - run: melos analyze
       - run: melos test

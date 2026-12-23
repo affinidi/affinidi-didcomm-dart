@@ -29,11 +29,7 @@ class JwsHeader {
   /// [algorithm] - The signature algorithm (alg).
   /// [curve] - The elliptic curve (crv), if applicable.
   /// [mimeType] - The media type (typ) of the JWS message.
-  JwsHeader({
-    required this.algorithm,
-    this.curve,
-    required this.mimeType,
-  });
+  JwsHeader({required this.algorithm, this.curve, required this.mimeType});
 
   /// Creates a [JwsHeader] from a JSON map.
   ///

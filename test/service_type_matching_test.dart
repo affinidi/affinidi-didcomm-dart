@@ -19,8 +19,9 @@ void main() {
       });
 
       // Test getFirstServiceByType
-      final service = didDocument
-          .getFirstServiceByType(DidDocumentServiceType.didCommMessaging);
+      final service = didDocument.getFirstServiceByType(
+        DidDocumentServiceType.didCommMessaging,
+      );
       expect(service, isNotNull);
       expect(service!.id, equals('service-1'));
     });
@@ -39,8 +40,9 @@ void main() {
       });
 
       // Test getFirstServiceByType with SetServiceType
-      final service = didDocument
-          .getFirstServiceByType(DidDocumentServiceType.didCommMessaging);
+      final service = didDocument.getFirstServiceByType(
+        DidDocumentServiceType.didCommMessaging,
+      );
       expect(service, isNotNull);
       expect(service!.id, equals('service-1'));
     });
@@ -59,8 +61,9 @@ void main() {
       });
 
       // Test getFirstServiceByType returns null for non-matching type
-      final service = didDocument
-          .getFirstServiceByType(DidDocumentServiceType.didCommMessaging);
+      final service = didDocument.getFirstServiceByType(
+        DidDocumentServiceType.didCommMessaging,
+      );
       expect(service, isNull);
     });
 
@@ -88,8 +91,9 @@ void main() {
       });
 
       // Test getServicesByType filters correctly
-      final services = didDocument
-          .getServicesByType(DidDocumentServiceType.didCommMessaging);
+      final services = didDocument.getServicesByType(
+        DidDocumentServiceType.didCommMessaging,
+      );
       expect(services.length, equals(2));
       expect(services[0].id, equals('service-1'));
       expect(services[1].id, equals('service-2'));
@@ -111,7 +115,8 @@ void main() {
       // Test toDio throws when service type not found
       expect(
         () => didDocument.toDio(
-            mediatorServiceType: DidDocumentServiceType.didCommMessaging),
+          mediatorServiceType: DidDocumentServiceType.didCommMessaging,
+        ),
         throwsArgumentError,
       );
     });

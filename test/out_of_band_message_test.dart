@@ -10,11 +10,7 @@ void main() {
     final body = {'content': 'Hello, Bob!', goal: goal, goalCode: goalCode};
 
     test('toURL returns valid URL for simple message', () {
-      final msg = OutOfBandMessage(
-        id: id,
-        from: from,
-        body: body,
-      );
+      final msg = OutOfBandMessage(id: id, from: from, body: body);
       final origin = 'https://example.com';
       final url = msg.toURL(origin: origin);
       expect(url.toString(), startsWith(origin));
@@ -23,20 +19,12 @@ void main() {
     });
 
     test('toURL throws on empty origin', () {
-      final msg = OutOfBandMessage(
-        id: id,
-        from: from,
-        body: body,
-      );
+      final msg = OutOfBandMessage(id: id, from: from, body: body);
       expect(() => msg.toURL(origin: ''), throwsArgumentError);
     });
 
     test('toURL throws on invalid origin', () {
-      final msg = OutOfBandMessage(
-        id: id,
-        from: from,
-        body: body,
-      );
+      final msg = OutOfBandMessage(id: id, from: from, body: body);
       expect(() => msg.toURL(origin: 'not a url'), throwsArgumentError);
     });
 
@@ -46,16 +34,14 @@ void main() {
         from: from,
         body: {'content': 'Hello, Bob!' * 3000},
       );
-      expect(() => msg.toURL(origin: 'https://example.com'),
-          throwsFormatException);
+      expect(
+        () => msg.toURL(origin: 'https://example.com'),
+        throwsFormatException,
+      );
     });
 
     test('it return original message from url', () {
-      final msg = OutOfBandMessage(
-        id: id,
-        from: from,
-        body: body,
-      );
+      final msg = OutOfBandMessage(id: id, from: from, body: body);
       final origin = 'https://example.com';
       final url = msg.toURL(origin: origin);
       final parsedMsg = OutOfBandMessage.fromURL(url.toString());

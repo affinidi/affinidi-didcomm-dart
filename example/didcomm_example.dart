@@ -21,23 +21,17 @@ void main() async {
   );
 
   final aliceKeyId = 'alice-key-1';
-  await aliceWallet.generateKey(
-    keyId: aliceKeyId,
-    keyType: KeyType.p256,
-  );
+  await aliceWallet.generateKey(keyId: aliceKeyId, keyType: KeyType.p256);
 
   await aliceDidManager.addVerificationMethod(aliceKeyId);
   final aliceDidDocument = await aliceDidManager.getDidDocument();
 
   final aliceSigner = await aliceDidManager.getSigner(
-    aliceDidDocument.assertionMethod.first.id,
+    aliceDidDocument.authentication.first.id,
   );
 
   final bobKeyId = 'bob-key-1';
-  await bobWallet.generateKey(
-    keyId: bobKeyId,
-    keyType: KeyType.p256,
-  );
+  await bobWallet.generateKey(keyId: bobKeyId, keyType: KeyType.p256);
 
   await bobDidManager.addVerificationMethod(bobKeyId);
   final bobDidDocument = await bobDidManager.getDidDocument();
@@ -52,20 +46,14 @@ void main() async {
 
   alicePlainTextMassage['custom-header'] = 'custom-value';
 
-  prettyPrint(
-    'Plain Text Message for Bob',
-    object: alicePlainTextMassage,
-  );
+  prettyPrint('Plain Text Message for Bob', object: alicePlainTextMassage);
 
   final aliceSignedMessage = await SignedMessage.pack(
     alicePlainTextMassage,
     signer: aliceSigner,
   );
 
-  prettyPrint(
-    'Signed Message by Alice',
-    object: aliceSignedMessage,
-  );
+  prettyPrint('Signed Message by Alice', object: aliceSignedMessage);
 
   // find keys whose curve is common in other DID Documents
   final aliceMatchedKeyIds = aliceDidDocument.matchKeysInKeyAgreement(
@@ -81,22 +69,15 @@ void main() async {
     recipientDidDocuments: [bobDidDocument],
   );
 
-  prettyPrint(
-    'Encrypted Message by Alice',
-    object: aliceEncryptedMessage,
-  );
+  prettyPrint('Encrypted Message by Alice', object: aliceEncryptedMessage);
 
   final sentMessageByAlice = jsonEncode(aliceEncryptedMessage);
 
   final unpackedMessageByBob = await DidcommMessage.unpackToPlainTextMessage(
     message: jsonDecode(sentMessageByAlice) as Map<String, dynamic>,
     recipientDidManager: bobDidManager,
-    expectedMessageWrappingTypes: [
-      MessageWrappingType.authcryptSignPlaintext,
-    ],
-    expectedSigners: [
-      aliceDidDocument.assertionMethod.first.didKeyId,
-    ],
+    expectedMessageWrappingTypes: [MessageWrappingType.authcryptSignPlaintext],
+    expectedSigners: [aliceDidDocument.authentication.first.didKeyId],
   );
 
   prettyPrint(

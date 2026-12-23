@@ -11,7 +11,6 @@ class ProblemCodeConverter implements JsonConverter<ProblemCode, String> {
   const ProblemCodeConverter();
 
   @override
-
   /// Parses a string into a [ProblemCode] object.
   ///
   /// The string should be in the format: `<sorter>.<scope>.<descriptor1>.<descriptor2>...`.
@@ -19,9 +18,7 @@ class ProblemCodeConverter implements JsonConverter<ProblemCode, String> {
   @override
   ProblemCode fromJson(String str) {
     var sorter = SorterType.unknown;
-    var scope = Scope(
-      scope: ScopeType.unknown,
-    );
+    var scope = Scope(scope: ScopeType.unknown);
 
     final parts = str.split('.');
 
@@ -45,11 +42,7 @@ class ProblemCodeConverter implements JsonConverter<ProblemCode, String> {
 
     final descriptors = parts.sublist(2);
 
-    return ProblemCode(
-      sorter: sorter,
-      scope: scope,
-      descriptors: descriptors,
-    );
+    return ProblemCode(sorter: sorter, scope: scope, descriptors: descriptors);
   }
 
   /// Serializes a [ProblemCode] object to its string representation.

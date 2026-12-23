@@ -20,5 +20,5 @@ const _$ownJsonProperties = [
   'please_ack',
   'ack',
   'body',
-  'attachments'
+  'attachments',
 ];

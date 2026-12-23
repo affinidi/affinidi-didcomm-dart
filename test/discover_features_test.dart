@@ -13,10 +13,7 @@ void main() {
                 featureType: 'protocol',
                 match: 'https://didcomm.org/tictactoe/1.*',
               ),
-              Query(
-                featureType: 'goal-code',
-                match: 'org.didcomm.*',
-              ),
+              Query(featureType: 'goal-code', match: 'org.didcomm.*'),
             ],
           ),
         );
@@ -29,7 +26,9 @@ void main() {
         expect(actualBody.queries.length, 2);
         expect(actualBody.queries[0].featureType, 'protocol');
         expect(
-            actualBody.queries[0].match, 'https://didcomm.org/tictactoe/1.*');
+          actualBody.queries[0].match,
+          'https://didcomm.org/tictactoe/1.*',
+        );
         expect(actualBody.queries[1].featureType, 'goal-code');
         expect(actualBody.queries[1].match, 'org.didcomm.*');
       });

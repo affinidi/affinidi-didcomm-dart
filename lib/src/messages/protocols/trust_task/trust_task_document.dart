@@ -55,8 +55,8 @@ class TrustTaskDocument {
     DateTime? issuedAt,
     this.threadId,
     this.proof,
-  })  : id = id ?? 'urn:uuid:${const Uuid().v4()}',
-        issuedAt = (issuedAt ?? DateTime.now()).toUtc();
+  }) : id = id ?? 'urn:uuid:${const Uuid().v4()}',
+       issuedAt = (issuedAt ?? DateTime.now()).toUtc();
 
   /// Creates a [TrustTaskDocument] from a JSON map, e.g. the body of a
   /// mediator's Trust Task response.
@@ -91,13 +91,13 @@ class TrustTaskDocument {
 
   /// Serializes the document to a JSON map.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type.toString(),
-        'issuer': issuer,
-        'recipient': recipient,
-        'issuedAt': issuedAt.toIso8601String(),
-        'payload': payload,
-        if (threadId != null) 'threadId': threadId,
-        if (proof != null) 'proof': proof,
-      };
+    'id': id,
+    'type': type.toString(),
+    'issuer': issuer,
+    'recipient': recipient,
+    'issuedAt': issuedAt.toIso8601String(),
+    'payload': payload,
+    if (threadId != null) 'threadId': threadId,
+    if (proof != null) 'proof': proof,
+  };
 }

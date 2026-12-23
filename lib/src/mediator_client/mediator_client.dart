@@ -69,10 +69,10 @@ class MediatorClient {
     this.onReconnected,
     this.forwardMessageOptions = const ForwardMessageOptions(),
     this.webSocketOptions = const WebSocketOptions(),
-  })  : _dio = mediatorDidDocument.toDio(
-          mediatorServiceType: DidDocumentServiceType.didCommMessaging,
-        ),
-        connectionPool = connectionPool ?? ConnectionPool.instance;
+  }) : _dio = mediatorDidDocument.toDio(
+         mediatorServiceType: DidDocumentServiceType.didCommMessaging,
+       ),
+       connectionPool = connectionPool ?? ConnectionPool.instance;
 
   /// Initializes a [MediatorClient] by resolving the appropriate key agreement and signer
   /// from the provided [DidManager] and [mediatorDidDocument].
@@ -100,9 +100,7 @@ class MediatorClient {
     final ownDidDocument = await didManager.getDidDocument();
 
     final matchedDidKeyIds = ownDidDocument.matchKeysInKeyAgreement(
-      otherDidDocuments: [
-        mediatorDidDocument,
-      ],
+      otherDidDocuments: [mediatorDidDocument],
     );
 
     if (matchedDidKeyIds.isEmpty) {
@@ -116,9 +114,7 @@ class MediatorClient {
     return MediatorClient(
       authorizationProvider: authorizationProvider,
       mediatorDidDocument: mediatorDidDocument,
-      keyPair: await didManager.getKeyPairByDidKeyId(
-        didKeyId,
-      ),
+      keyPair: await didManager.getKeyPairByDidKeyId(didKeyId),
       didKeyId: didKeyId,
       signer: await didManager.getSigner(
         ownDidDocument.authentication.first.id,
@@ -144,10 +140,8 @@ class MediatorClient {
     required DidSigner signer,
   }) async {
     return MediatorClient(
-      mediatorDidDocument:
-          await UniversalDIDResolver.defaultResolver.resolveDid(
-        didDocumentUrl.toString(),
-      ),
+      mediatorDidDocument: await UniversalDIDResolver.defaultResolver
+          .resolveDid(didDocumentUrl.toString()),
       keyPair: keyPair,
       didKeyId: didKeyId,
       signer: signer,
@@ -210,9 +204,7 @@ class MediatorClient {
       );
 
       return (response.data!['data'] as List<dynamic>)
-          .map(
-            (item) => (item as Map<String, dynamic>)['msg_id'] as String,
-          )
+          .map((item) => (item as Map<String, dynamic>)['msg_id'] as String)
           .toList();
     } on DioException catch (error) {
       throw MediatorClientException(innerException: error);
@@ -262,7 +254,7 @@ class MediatorClient {
               ? '${startFrom.millisecondsSinceEpoch}-0'
               : null,
           'limit': batchSize,
-          'delete_policy': deleteOnMediator ? 'Optimistic' : 'DoNotDelete'
+          'delete_policy': deleteOnMediator ? 'Optimistic' : 'DoNotDelete',
         },
         options: Options(headers: await getAuthorizationHeaders()),
       );
@@ -278,9 +270,7 @@ class MediatorClient {
   /// [messageIds] - The list of message IDs to fetch.
   ///
   /// Returns a list of messages.
-  Future<void> deleteMessages({
-    required List<String> messageIds,
-  }) async {
+  Future<void> deleteMessages({required List<String> messageIds}) async {
     try {
       await _dio.delete<Map<String, dynamic>>(
         '/delete',
@@ -324,9 +314,7 @@ class MediatorClient {
 
   /// Disconnects the WebSocket channel if connected.
   Future<void> disconnect() async {
-    await connectionPool.disconnect(
-      mediatorClient: this,
-    );
+    await connectionPool.disconnect(mediatorClient: this);
   }
 
   /// Packs a message for sending to the mediator.
@@ -344,10 +332,7 @@ class MediatorClient {
     DidcommMessage messageToSend = message;
 
     if (messageOptions.shouldSign) {
-      messageToSend = await SignedMessage.pack(
-        message,
-        signer: signer,
-      );
+      messageToSend = await SignedMessage.pack(message, signer: signer);
     }
 
     if (messageOptions.shouldEncrypt) {
@@ -370,7 +355,7 @@ class MediatorClient {
     return authorizationProvider != null
         ? {
             'Authorization':
-                'Bearer ${(await authorizationProvider!.getAuthorizationTokens()).accessToken}'
+                'Bearer ${(await authorizationProvider!.getAuthorizationTokens()).accessToken}',
           }
         : null;
   }
@@ -383,9 +368,7 @@ class MediatorClient {
     return (data['success'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .map(
-          (item) => jsonDecode(
-            item['msg'] as String,
-          ) as Map<String, dynamic>,
+          (item) => jsonDecode(item['msg'] as String) as Map<String, dynamic>,
         )
         .toList();
   }

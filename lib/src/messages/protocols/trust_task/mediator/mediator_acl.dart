@@ -68,19 +68,19 @@ class MediatorAcl {
 
   /// Serializes the set flags to a JSON map. Unset flags are omitted.
   Map<String, dynamic> toJson() => {
-        if (accessListMode != null) 'accessListMode': accessListMode!.name,
-        if (blocked != null) 'blocked': blocked,
-        if (local != null) 'local': local,
-        if (sendMessages != null) 'sendMessages': sendMessages,
-        if (receiveMessages != null) 'receiveMessages': receiveMessages,
-        if (sendForwarded != null) 'sendForwarded': sendForwarded,
-        if (receiveForwarded != null) 'receiveForwarded': receiveForwarded,
-        if (createInvites != null) 'createInvites': createInvites,
-        if (anonReceive != null) 'anonReceive': anonReceive,
-        if (selfManageList != null) 'selfManageList': selfManageList,
-        if (selfManageSendQueueLimit != null)
-          'selfManageSendQueueLimit': selfManageSendQueueLimit,
-        if (selfManageReceiveQueueLimit != null)
-          'selfManageReceiveQueueLimit': selfManageReceiveQueueLimit,
-      };
+    if (accessListMode != null) 'accessListMode': accessListMode!.name,
+    if (blocked != null) 'blocked': blocked,
+    if (local != null) 'local': local,
+    if (sendMessages != null) 'sendMessages': sendMessages,
+    if (receiveMessages != null) 'receiveMessages': receiveMessages,
+    if (sendForwarded != null) 'sendForwarded': sendForwarded,
+    if (receiveForwarded != null) 'receiveForwarded': receiveForwarded,
+    if (createInvites != null) 'createInvites': createInvites,
+    if (anonReceive != null) 'anonReceive': anonReceive,
+    if (selfManageList != null) 'selfManageList': selfManageList,
+    if (selfManageSendQueueLimit != null)
+      'selfManageSendQueueLimit': selfManageSendQueueLimit,
+    if (selfManageReceiveQueueLimit != null)
+      'selfManageReceiveQueueLimit': selfManageReceiveQueueLimit,
+  };
 }

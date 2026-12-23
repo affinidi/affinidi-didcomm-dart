@@ -7,8 +7,9 @@ class MissingInitializationVectorError extends Error {
   /// Constructs a [MissingInitializationVectorError].
   ///
   /// [message]: Optional custom error message (default: 'Missing initialization vector').
-  MissingInitializationVectorError(
-      [this.message = 'Missing initialization vector']);
+  MissingInitializationVectorError([
+    this.message = 'Missing initialization vector',
+  ]);
 
   /// Returns a string representation of the error.
   @override

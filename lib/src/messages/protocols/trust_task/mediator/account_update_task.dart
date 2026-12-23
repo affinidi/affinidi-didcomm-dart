@@ -29,13 +29,13 @@ class AccountUpdateTask extends TrustTaskDocument {
     super.id,
     super.issuedAt,
   }) : super(
-          type: taskType,
-          recipient: mediatorDid,
-          payload: {
-            'did': mediatorDidHash(targetDid ?? issuer),
-            'acl': _requireFlags(acl),
-          },
-        );
+         type: taskType,
+         recipient: mediatorDid,
+         payload: {
+           'did': mediatorDidHash(targetDid ?? issuer),
+           'acl': _requireFlags(acl),
+         },
+       );
 
   static Map<String, dynamic> _requireFlags(MediatorAcl acl) {
     final flags = acl.toJson();

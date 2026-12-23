@@ -179,12 +179,14 @@ class EncryptedMessage extends DidcommMessage {
 
     if (encryptedInnerMessage.initializationVector == null) {
       throw MissingInitializationVectorError(
-          'Initialization vector not set after encryption');
+        'Initialization vector not set after encryption',
+      );
     }
 
     if (encryptedInnerMessage.authenticationTag == null) {
       throw MissingAuthenticationTag(
-          'Authentication tag not set after encryption');
+        'Authentication tag not set after encryption',
+      );
     }
 
     final recipients = await _createRecipients(
@@ -276,9 +278,7 @@ class EncryptedMessage extends DidcommMessage {
         cipherText,
         initializationVector: initializationVector,
         authenticationTag: authenticationTag,
-        additionalAuthenticatedData: ascii.encode(
-          protected,
-        ),
+        additionalAuthenticatedData: ascii.encode(protected),
       ),
     );
 
@@ -288,18 +288,17 @@ class EncryptedMessage extends DidcommMessage {
 
   Future<Jwk> _getSenderJwk(String subjectKeyId) async {
     final senderDid = getDidFromId(subjectKeyId);
-    final senderDidDocument =
-        await UniversalDIDResolver.defaultResolver.resolveDid(senderDid);
+    final senderDidDocument = await UniversalDIDResolver.defaultResolver
+        .resolveDid(senderDid);
 
     final keyAgreement = senderDidDocument.keyAgreement.firstWhere(
       (keyAgreement) => keyAgreement.didKeyId == subjectKeyId,
       orElse: () => throw MissingKeyAgreementError(
-          'Can not find a key agreement for subject ID'),
+        'Can not find a key agreement for subject ID',
+      ),
     );
 
-    final senderJwk = Jwk.fromJson(
-      keyAgreement.asJwk().toJson(),
-    );
+    final senderJwk = Jwk.fromJson(keyAgreement.asJwk().toJson());
 
     return senderJwk;
   }
@@ -343,8 +342,9 @@ class EncryptedMessage extends DidcommMessage {
     EncryptionAlgorithm encryptionAlgorithm,
   ) {
     // TODO: clarify why 512 for a256cbc
-    final keySize =
-        encryptionAlgorithm == EncryptionAlgorithm.a256cbc ? 512 : 256;
+    final keySize = encryptionAlgorithm == EncryptionAlgorithm.a256cbc
+        ? 512
+        : 256;
     return ck.SymmetricKey.generate(keySize);
   }
 

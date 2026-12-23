@@ -28,10 +28,7 @@ class SignedMessage extends DidcommMessage {
   ///
   /// [payload]: The base64url-encoded payload.
   /// [signatures]: List of signatures over the payload.
-  SignedMessage({
-    required this.payload,
-    required this.signatures,
-  });
+  SignedMessage({required this.payload, required this.signatures});
 
   /// Packs a [DidcommMessage] into a [SignedMessage] using the provided [signer].
   ///
@@ -75,7 +72,8 @@ class SignedMessage extends DidcommMessage {
   /// Unlike [DidcommMessage.unpackToPlainTextMessage], this method does not recursively unpack nested messages, but
   /// returns the top most message from the payload.
   ///
-  /// Throws an [Exception] if the signature is invalid.
+  /// Throws an [Exception] if the signature is invalid, and an [SsiException]
+  /// if a signing key cannot be used; see [areSignaturesValid].
   Future<Map<String, dynamic>> unpack() async {
     if (!(await areSignaturesValid())) {
       throw Exception('Invalid signature was found');
@@ -89,7 +87,21 @@ class SignedMessage extends DidcommMessage {
 
   /// Verifies all signatures in the message.
   ///
-  /// Returns true if all signatures are valid, false otherwise.
+  /// DIDComm v2 requires every signing key to be an authentication key of
+  /// the signer's DID, so a key the signer's DID document lists only for
+  /// another purpose (such as assertionMethod or keyAgreement) is refused.
+  ///
+  /// Returns false if a signature does not verify against its key, true if
+  /// all of them do.
+  ///
+  /// Throws instead of returning false when a signing key cannot be used at
+  /// all, so callers that test the result in an `if` must also handle the
+  /// exception. Either way the message must be rejected. Throws an
+  /// [SsiException] if:
+  /// - a signer's DID cannot be resolved;
+  /// - a signing key is not in the signer's DID document;
+  /// - a signing key is not an authentication key of the signer's DID;
+  /// - the signature algorithm does not match the signing key's type.
   Future<bool> areSignaturesValid() async {
     for (final signature in signatures) {
       final jwsHeader = _jwsHeaderConverter.fromJson(signature.protected);
@@ -99,10 +111,13 @@ class SignedMessage extends DidcommMessage {
         algorithm: signatureScheme,
         issuerDid: getDidFromId(signature.header.keyId),
         kid: signature.header.keyId,
+        relationship: VerificationRelationship.authentication,
       );
 
       final isValid = verifier.verify(
-          ascii.encode('${signature.protected}.$payload'), signature.signature);
+        ascii.encode('${signature.protected}.$payload'),
+        signature.signature,
+      );
 
       if (!isValid) {
         return false;
